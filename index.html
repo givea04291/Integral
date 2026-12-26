@@ -1,1104 +1,2825 @@
 <!DOCTYPE html>
-<html lang="ko"
+<html lang="ko">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#2563eb" />
-  <title>머니로그 - 개인 가계부</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Apple SD Gothic Neo', 'Noto Sans KR', 'sans-serif'],
-          },
-          boxShadow: {
-            soft: '0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04)',
-            float: '0 12px 30px -4px rgba(37, 99, 235, 0.35)',
-          }
-        }
-      }
-    };
-  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#111315" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Integral — 가계부</title>
+
+  <!--
+  ================================================================================
+  [Integral (인테그럴) 코드 목차 - 어느 번호를 고치면 되는지 한눈에 보기]
+  --------------------------------------------------------------------------------
+  • [SEC-01] 색상 및 화면 스타일
+      - [SUB-01-1] 색깔 변수와 기본 정리 : 컬러, 폰트, 엄격한 리셋, overflow 방지
+      - [SUB-01-2] 화면 틀과 탭 배치   : 데스크톱 사이드바 / 모바일 헤더·하단바·FAB
+      - [SUB-01-3] 카드, 팝업, 차트 모양 : 요약 카드, 리스트, 모달(.active), SVG 크기 고정
+  • [SEC-02] 아이콘과 로고 그림
+      - [SUB-02-1] Integral 적분 로고  : 브랜드 '∫' SVG 엠블럼
+      - [SUB-02-2] 메뉴 및 버튼 아이콘 : 설정, 탭, 화살표, 플러스, 닫기 등 경량 SVG
+  • [SEC-03] 화면 뼈대와 팝업 창
+      - [SUB-03-1] 상단과 탭 영역      : 사이드바, 모바일 헤더, 3개 탭, 하단 내비게이션
+      - [SUB-03-2] 빠른 기록 팝업      : 수입/지출 토글, 숫자 패드, 카테고리·자산 선택
+      - [SUB-03-3] 설정, 순서 변경, 백업 팝업 : 항목/자산 관리, 자산 편집, 확인창
+  • [SEC-04] 데이터 구조와 기본값
+      - [SUB-04-1] 처음 시작용 예시 데이터 : 한국형 현실적인 샘플 데이터
+      - [SUB-04-2] 데이터 다루는 도우미    : 날짜, 금액 포맷, 고유 ID, HTML 이스케이프
+  • [SEC-05] 브라우저 저장 및 JSON 백업
+      - [SUB-05-1] localStorage 자동 저장  : 불러오기 / 저장하기
+      - [SUB-05-2] 파일 내보내기, 검사, 불러오기 : JSON 다운로드 및 유효성 검증
+  • [SEC-06] 가계부 및 자산 계산
+      - [SUB-06-1] 기록 추가·수정·삭제 및 잔액 되돌리기 : 연동 계좌 자동 반영·롤백
+      - [SUB-06-2] 항목·계좌 추가/삭제/순서 변경 : ▲/▼ 정렬 및 자산 직접 조정
+      - [SUB-06-3] 주간·월간·연간 합계 계산 : 기간 범위 계산, 필터링, 통계 집계
+  • [SEC-07] 화면 그리기 및 SVG 차트
+      - [SUB-07-1] 가계부 탭 화면      : 2단 그리드(PC) / 1단 스택(모바일) 타임라인
+      - [SUB-07-2] 통계 탭과 차트      : 6기간 비교 바 차트, 지출 도넛, 자산 비중 바
+      - [SUB-07-3] 자산 탭 화면        : 총자산 요약, 카테고리별 자산 카드 그리드
+  • [SEC-08] 버튼 동작 및 시작 설정
+      - [SUB-08-1] 팝업·입력창 연결    : 모든 클릭, 키패드, 검색, 폼 이벤트 바인딩
+      - [SUB-08-2] 앱 첫 실행          : 초기화 및 최초 화면 렌더링
+  ================================================================================
+  -->
+
   <style>
-    * { -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
-      background-color: #f4f6fa;
-      color: #0f172a;
-      overflow-x: hidden;
+    /* === [SEC-01] 색상 및 화면 스타일 ===
+     * 요약: 무채색(Monochrome) + 포인트 2색 디자인과 PC/모바일 상호 배타적 반응형 레이아웃을 정의합니다.
+     * - [SUB-01-1] 색깔 변수와 기본 정리
+     * - [SUB-01-2] 화면 틀과 탭 배치
+     * - [SUB-01-3] 카드, 팝업, 차트 모양
+     */
+
+    /* --- [SUB-01-1] 색깔 변수와 기본 정리 --- */
+    :root {
+      --bg-page: #F8F9FA;
+      --bg-card: #FFFFFF;
+      --bg-dark: #111315;
+      --bg-subtle: #F1F3F5;
+      --text-primary: #111315;
+      --text-secondary: #1E2022;
+      --text-muted: #6B7280;
+      --border: #E5E7EB;
+      --border-light: #F1F3F5;
+      --accent-income: #16A34A;
+      --accent-income-bg: #F0FDF4;
+      --accent-expense: #DC2626;
+      --accent-expense-bg: #FEF2F2;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-xl: 22px;
+      --shadow-sm: 0 1px 2px rgba(17, 19, 21, 0.04);
+      --shadow-md: 0 8px 24px rgba(17, 19, 21, 0.08);
+      --shadow-lg: 0 18px 42px rgba(17, 19, 21, 0.18);
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     }
-    /* 커스텀 스크롤바 */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .income-text { color: var(--accent-income); }
+    .expense-text { color: var(--accent-expense); }
+    .muted-text { color: var(--text-muted); }
+    .hidden { display: none !important; }
+
+    /* 모든 인라인 SVG 아이콘 크기 고정 (레이아웃 폭발 방지) */
+    .icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .icon-sm { width: 16px; height: 16px; flex-shrink: 0; display: block; }
+    .icon-lg { width: 22px; height: 22px; flex-shrink: 0; display: block; }
+    .svg-sprite {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* --- [SUB-01-2] 화면 틀과 탭 배치 --- */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      background: var(--bg-page);
+    }
+
+    /* 사이드바 (데스크톱 전용) */
+    .sidebar {
+      width: 248px;
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-dark);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-total-card {
+      background: var(--bg-dark);
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .sidebar-total-label {
+      font-size: 11px;
+      color: #9CA3AF;
+      margin-bottom: 4px;
+    }
+
+    .sidebar-total-value {
+      font-size: 19px;
+      font-weight: 800;
+      word-break: break-all;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .nav-btn.active {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-weight: 800;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* 메인 콘텐츠 영역 */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      max-width: 1200px;
+      padding: 28px 32px;
+      margin: 0 auto;
+    }
+
+    .tab-panel {
+      width: 100%;
+      min-width: 0;
+    }
+
+    /* 모바일 헤더 (모바일 전용) */
+    .mobile-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      width: 100%;
+      background: rgba(248, 249, 250, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active {
+      background: var(--bg-subtle);
+      transform: scale(0.96);
+    }
+
+    /* 하단 고정 탭 바 (모바일 전용) */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      height: 64px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .bottom-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-height: 44px;
+    }
+
+    .bottom-nav-btn.active {
+      color: var(--text-primary);
+      font-weight: 800;
+    }
+
+    /* 플로팅 기록 버튼 (모바일 전용) */
+    .fab {
+      position: fixed;
+      right: 16px;
+      bottom: 80px;
+      z-index: 45;
+      min-height: 52px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: var(--bg-dark);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .fab:active {
+      transform: scale(0.95);
+    }
+
+    /* 반응형 그리드 기본(데스크톱) */
+    .ledger-grid {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .ledger-side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+      position: sticky;
+      top: 24px;
+    }
+
+    .ledger-list-col {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stats-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .stats-sub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .assets-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .assets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+      min-width: 0;
+    }
+
+    /* 상호 배타적 브레이크포인트: 데스크톱 (>= 900px) */
+    @media (min-width: 900px) {
+      .mobile-header,
+      .bottom-nav,
+      .fab {
+        display: none !important;
+      }
+      .sidebar {
+        display: flex !important;
+      }
+    }
+
+    /* 상호 배타적 브레이크포인트: 모바일 / 좁은 프리뷰 (<= 899px) */
+    @media (max-width: 899px) {
+      .app-shell {
+        flex-direction: column;
+      }
+      .sidebar {
+        display: none !important;
+      }
+      .mobile-header {
+        display: flex !important;
+      }
+      .bottom-nav {
+        display: grid !important;
+      }
+      .fab {
+        display: inline-flex !important;
+      }
+      .main-area {
+        padding: 16px 16px 104px;
+        max-width: 100%;
+      }
+      .ledger-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .ledger-side {
+        position: static;
+      }
+      .stats-sub-grid,
+      .assets-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+    }
+
+    /* --- [SUB-01-3] 카드, 팝업, 차트 모양 --- */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+
+    .dark-card {
+      background: var(--bg-dark);
+      color: #FFFFFF;
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      min-width: 0;
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .period-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .segmented.two-col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .segmented button {
+      min-height: 38px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .segmented button.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .period-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+    }
+
+    .period-nav-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+    }
+
+    .period-nav-btn:active {
+      background: var(--bg-subtle);
+    }
+
+    .period-label {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      text-align: center;
+    }
+
+    .summary-net-label {
+      font-size: 12px;
+      color: #9CA3AF;
+      margin-bottom: 4px;
+    }
+
+    .summary-net-value {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      letter-spacing: -0.03em;
+      word-break: break-all;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 14px;
+    }
+
+    .summary-sub-label {
+      font-size: 12px;
+      color: #9CA3AF;
+      margin-bottom: 3px;
+    }
+
+    .summary-sub-val {
+      font-size: 16px;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .summary-sub-val.in { color: #4ADE80; }
+    .summary-sub-val.out { color: #F87171; }
+
+    /* 필터 */
+    .filter-card {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filter-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .pill-btn {
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .pill-btn.active {
+      background: var(--bg-dark);
+      color: #FFFFFF;
+      border-color: var(--bg-dark);
+    }
+
+    .filter-inputs {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .input, .select {
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--bg-dark);
+    }
+
+    /* 내역 리스트 */
+    .date-group {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .date-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .tx-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-light);
+      min-height: 58px;
+      min-width: 0;
+    }
+
+    .tx-row:last-child { border-bottom: none; }
+    .tx-row:hover { background: #FAFAFA; }
+    .tx-row:active { background: var(--bg-subtle); }
+
+    .tx-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tx-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tx-cat-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .tx-asset-name {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .tx-memo {
+      font-size: 13px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-amount {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    /* 자산 카드 */
+    .asset-group-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .asset-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .asset-group-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .asset-group-total {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .asset-item {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .asset-item:last-child { border-bottom: none; }
+
+    .asset-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .asset-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .asset-memo {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .asset-balance {
+      font-size: 16px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .asset-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .mini-btn:active { background: var(--bg-subtle); }
+    .mini-btn.danger { color: var(--accent-expense); border-color: #FECACA; background: var(--accent-expense-bg); }
+
+    /* 차트 컨테이너 (높이 제한으로 SVG 과대 확장 방지) */
+    .chart-box {
+      width: 100%;
+      height: 210px;
+      position: relative;
+      overflow: hidden;
+    }
+    .chart-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .donut-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 172px;
+      width: 100%;
+    }
+    .donut-wrap svg {
+      width: 160px;
+      height: 160px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      min-width: 0;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* 버튼 공통 */
+    .btn {
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 16px;
+      white-space: nowrap;
+      transition: transform 0.1s ease, opacity 0.12s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-block { width: 100%; }
+    .btn-dark { background: var(--bg-dark); color: #FFFFFF; }
+    .btn-ghost { background: var(--bg-subtle); color: var(--text-primary); }
+    .btn-danger { background: var(--accent-expense-bg); color: var(--accent-expense); border: 1px solid #FECACA; }
+
+    /* 모달 (기본 display: none, .active 클래스일 때만 표시) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(17, 19, 21, 0.56);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+      animation: fadeIn 0.16s ease;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      background: var(--bg-card);
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      animation: slideUp 0.18s ease;
+    }
+
+    @media (min-width: 600px) {
+      .modal-sheet {
+        border-radius: 22px;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-light);
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .modal-body {
+      padding: 14px 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .modal-footer {
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+      background: var(--bg-card);
+    }
+
+    /* 빠른 기록 모달 전용 */
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .type-btn {
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 800;
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      background: var(--bg-card);
+    }
+
+    .type-btn.active-income {
+      background: var(--accent-income-bg);
+      color: var(--accent-income);
+      border-color: var(--accent-income);
+    }
+
+    .type-btn.active-expense {
+      background: var(--accent-expense-bg);
+      color: var(--accent-expense);
+      border-color: var(--accent-expense);
+    }
+
+    .amount-display-box {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .amount-display-val {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      flex: 1;
+      text-align: right;
+      min-width: 0;
+      word-break: break-all;
+    }
+
+    .quick-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .chip-btn {
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .key-btn {
+      min-height: 46px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 18px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .key-btn:active { background: var(--border); }
+
+    .choice-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .choice-pill {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .choice-pill.selected {
+      background: var(--bg-dark);
+      color: #FFFFFF;
+      border-color: var(--bg-dark);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* 관리 모달 리스트 */
+    .manage-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      flex-shrink: 0;
+    }
+
+    .manage-tab-btn {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .manage-tab-btn.active {
+      background: var(--bg-dark);
+      color: #FFFFFF;
+    }
+
+    .manage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      min-width: 0;
+    }
+
+    .manage-item-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .manage-item-name {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .manage-item-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .manage-item-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .order-btn {
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .order-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    /* 토스트 */
+    .toast-container {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      z-index: 200;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: calc(100% - 32px);
+      max-width: 420px;
+    }
+
+    .toast {
+      background: var(--bg-dark);
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      animation: fadeIn 0.16s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
 
     @keyframes slideUp {
-      from { transform: translateY(24px); opacity: 0; }
+      from { transform: translateY(20px); opacity: 0.85; }
       to { transform: translateY(0); opacity: 1; }
     }
-    .animate-slide-up { animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-  <!-- 상단 헤더 -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
-          ₩
+<body>
+
+  <!-- === [SEC-02] 아이콘과 로고 그림 ===
+       요약: 외부 의존성 없이 오프라인에서 선명하게 보이는 인라인 SVG 심볼을 정의합니다.
+       - [SUB-02-1] Integral 적분 로고
+       - [SUB-02-2] 메뉴 및 버튼 아이콘
+  -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <!-- --- [SUB-02-1] Integral 적분 로고 --- -->
+    <symbol id="ico-integral" viewBox="0 0 24 24">
+      <path d="M16.5 5.8C15.8 4.6 13.6 4.8 12.9 9.2l-1.8 5.6C10.4 19.2 8.2 19.4 7.5 18.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="16.5" cy="5.8" r="1.6" fill="currentColor"/>
+      <circle cx="7.5" cy="18.2" r="1.6" fill="currentColor"/>
+    </symbol>
+    <!-- [SUB-02-2] 메뉴 및 버튼 아이콘 -->
+    <symbol id="ico-ledger" viewBox="0 0 24 24">
+      <path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ico-stats" viewBox="0 0 24 24">
+      <path d="M5 20V10M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ico-wallet" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M16 12h2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ico-settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5h0a1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    </symbol>
+    <symbol id="ico-close" viewBox="0 0 24 24">
+      <path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ico-prev" viewBox="0 0 24 24">
+      <path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ico-next" viewBox="0 0 24 24">
+      <path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ico-backspace" viewBox="0 0 24 24">
+      <path d="M21 5H9l-6 7 6 7h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="m16 9-6 6m0-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <!-- === [SEC-03] 화면 뼈대와 팝업 창 ===
+       요약: 데스크톱 사이드바, 모바일 상단/하단 내비게이션, 3개 핵심 탭, 모든 모달을 정의합니다.
+       - [SUB-03-1] 상단과 탭 영역
+       - [SUB-03-2] 빠른 기록 팝업
+       - [SUB-03-3] 설정, 순서 변경, 백업 팝업
+  -->
+
+  <!-- [SUB-03-1] 상단과 탭 영역 -->
+  <div class="app-shell">
+    <!-- 데스크톱 전용 좌측 사이드바 -->
+    <aside class="sidebar" aria-label="데스크톱 내비게이션">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg class="icon-lg"><use href="#ico-integral"></use></svg>
         </div>
-        <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">머니로그</h1>
-          <p class="text-[11px] text-slate-500 hidden sm:block">로컬 저장 · JSON 백업 · PWA/Capacitor 준비 완료</p>
+        <div class="brand-text-wrap">
+          <span class="brand-name">Integral</span>
+          <span class="brand-sub">가계부 & 통합 자산</span>
         </div>
       </div>
 
-      <!-- 헤더 액션 버튼 -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="btnQuickAddHeader" type="button"
-          class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold transition shadow-sm">
-          <span>+ 기록</span>
+      <div class="sidebar-total-card">
+        <div class="sidebar-total-label">현재 총자산</div>
+        <div class="sidebar-total-value tabular" id="sidebarTotalAssets">0원</div>
+      </div>
+
+      <nav class="sidebar-nav" role="tablist" aria-label="주요 메뉴">
+        <button type="button" class="nav-btn active" role="tab" data-tab="ledger" aria-selected="true">
+          <svg class="icon"><use href="#ico-ledger"></use></svg>
+          <span>가계부</span>
         </button>
-        <button id="btnBackupModal" type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition">
-          <span>백업/복원</span>
+        <button type="button" class="nav-btn" role="tab" data-tab="stats" aria-selected="false">
+          <svg class="icon"><use href="#ico-stats"></use></svg>
+          <span>통계</span>
         </button>
-        <button id="btnSettingsModal" type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition">
-          <span>항목 관리</span>
+        <button type="button" class="nav-btn" role="tab" data-tab="assets" aria-selected="false">
+          <svg class="icon"><use href="#ico-wallet"></use></svg>
+          <span>자산</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-dark btn-block" id="btnOpenRecordSide">
+          <svg class="icon-sm"><use href="#ico-integral"></use></svg>
+          <span>기록하기 +</span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-block" id="btnOpenManageSide">
+          <svg class="icon-sm"><use href="#ico-settings"></use></svg>
+          <span>설정 · 백업</span>
         </button>
       </div>
-    </div>
+    </aside>
 
-    <!-- 데스크톱/태블릿 탭 바 -->
-    <nav class="max-w-5xl mx-auto px-4 sm:px-6 flex gap-1 border-t border-slate-100" aria-label="메인 탭">
-      <button data-tab="ledger" class="tab-btn flex-1 sm:flex-initial px-4 py-2.5 text-sm font-semibold border-b-2 border-blue-600 text-blue-600 transition">
-        가계부
+    <!-- 모바일 전용 상단 헤더 -->
+    <header class="mobile-header">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg class="icon-lg"><use href="#ico-integral"></use></svg>
+        </div>
+        <div class="brand-text-wrap">
+          <span class="brand-name">Integral</span>
+          <span class="brand-sub tabular">총자산 <strong id="mobileTotalAssets" style="color:var(--text-primary);">0원</strong></span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btnOpenManageMobile" aria-label="설정 및 백업">
+          <svg class="icon"><use href="#ico-settings"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 공통 메인 콘텐츠 영역 -->
+    <main class="main-area" id="mainContainer">
+      <section id="tab-ledger" class="tab-panel" aria-label="가계부 타임라인"></section>
+      <section id="tab-stats" class="tab-panel hidden" aria-label="통계 분석"></section>
+      <section id="tab-assets" class="tab-panel hidden" aria-label="통합 자산 관리"></section>
+    </main>
+
+    <!-- 모바일 전용 플로팅 기록 버튼 -->
+    <button type="button" class="fab" id="btnOpenRecordFab" aria-label="기록하기 (∫ +)">
+      <svg class="icon-sm"><use href="#ico-integral"></use></svg>
+      <span>기록하기 +</span>
+    </button>
+
+    <!-- 모바일 전용 하단 탭 바 -->
+    <nav class="bottom-nav" role="tablist" aria-label="하단 탭">
+      <button type="button" class="bottom-nav-btn active" role="tab" data-tab="ledger" aria-selected="true">
+        <svg class="icon"><use href="#ico-ledger"></use></svg>
+        <span>가계부</span>
       </button>
-      <button data-tab="stats" class="tab-btn flex-1 sm:flex-initial px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
-        통계
+      <button type="button" class="bottom-nav-btn" role="tab" data-tab="stats" aria-selected="false">
+        <svg class="icon"><use href="#ico-stats"></use></svg>
+        <span>통계</span>
       </button>
-      <button data-tab="assets" class="tab-btn flex-1 sm:flex-initial px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
-        자산
+      <button type="button" class="bottom-nav-btn" role="tab" data-tab="assets" aria-selected="false">
+        <svg class="icon"><use href="#ico-wallet"></use></svg>
+        <span>자산</span>
       </button>
     </nav>
-  </header>
-
-  <!-- 토스트 알림 -->
-  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
-
-  <!-- 메인 콘텐츠 -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 pb-28 sm:pb-12">
-    <!-- ==================== 1. 가계부 탭 ==================== -->
-    <section id="tab-ledger" class="tab-panel space-y-5">
-      <!-- 기간 선택 및 요약 카드 -->
-      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-soft border border-slate-100">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-          <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start">
-            <button data-period="week" class="period-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm transition">주간</button>
-            <button data-period="month" class="period-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">월간</button>
-            <button data-period="year" class="period-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">연간</button>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="btnPrevPeriod" type="button" class="w-9 h-9 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600 font-bold">&lt;</button>
-            <span id="ledgerPeriodLabel" class="text-sm sm:text-base font-bold text-slate-800 min-w-[140px] text-center"></span>
-            <button id="btnNextPeriod" type="button" class="w-9 h-9 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600 font-bold">&gt;</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-          <div class="rounded-2xl bg-emerald-50/70 border border-emerald-100 p-4">
-            <p class="text-xs font-medium text-emerald-700">총 수입</p>
-            <p id="ledgerIncomeTotal" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">₩0</p>
-          </div>
-          <div class="rounded-2xl bg-rose-50/70 border border-rose-100 p-4">
-            <p class="text-xs font-medium text-rose-700">총 지출</p>
-            <p id="ledgerExpenseTotal" class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-1 tabular-nums">₩0</p>
-          </div>
-          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4">
-            <p class="text-xs font-medium text-slate-600">순수익 (수입 - 지출)</p>
-            <p id="ledgerNetTotal" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">₩0</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 필터 바 -->
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5">
-          <button data-type-filter="all" class="type-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white">전체</button>
-          <button data-type-filter="expense" class="type-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200">지출</button>
-          <button data-type-filter="income" class="type-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200">수입</button>
-        </div>
-        <span id="ledgerCountLabel" class="text-xs text-slate-500 font-medium">0건</span>
-      </div>
-
-      <!-- 거래 내역 리스트 -->
-      <div id="ledgerList" class="space-y-3"></div>
-    </section>
-
-    <!-- ==================== 2. 통계 탭 ==================== -->
-    <section id="tab-stats" class="tab-panel hidden space-y-5">
-      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-soft border border-slate-100">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">기간별 수입 · 지출 비교</h2>
-            <p class="text-xs text-slate-500">최근 흐름을 한눈에 비교합니다.</p>
-          </div>
-          <div class="inline-flex bg-slate-100 p-1 rounded-xl">
-            <button data-stats-period="week" class="stats-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm">주간</button>
-            <button data-stats-period="month" class="stats-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">월간</button>
-            <button data-stats-period="year" class="stats-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">연간</button>
-          </div>
-        </div>
-        <div class="w-full overflow-x-auto">
-          <div id="barChartContainer" class="min-w-[320px] h-64 flex items-center justify-center"></div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- 카테고리별 지출 비율 -->
-        <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-soft border border-slate-100">
-          <h3 class="text-base font-bold text-slate-900 mb-1">카테고리별 지출 비율</h3>
-          <p class="text-xs text-slate-500 mb-4">선택된 기간 기준 지출 분포</p>
-          <div id="expensePieContainer" class="flex flex-col sm:flex-row items-center gap-5"></div>
-        </div>
-
-        <!-- 자산 카테고리 분포 -->
-        <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-soft border border-slate-100">
-          <h3 class="text-base font-bold text-slate-900 mb-1">자산 카테고리 분포</h3>
-          <p class="text-xs text-slate-500 mb-4">현재 보유 자산 기준 비중</p>
-          <div id="assetPieContainer" class="flex flex-col sm:flex-row items-center gap-5"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 3. 자산 탭 ==================== -->
-    <section id="tab-assets" class="tab-panel hidden space-y-5">
-      <!-- 전체 자산 요약 -->
-      <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-5 sm:p-6 text-white shadow-soft">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p class="text-xs sm:text-sm text-blue-100 font-medium">총 순자산</p>
-            <p id="totalAssetsAmount" class="text-2xl sm:text-4xl font-extrabold mt-1 tabular-nums">₩0</p>
-          </div>
-          <button id="btnAddAsset" type="button"
-            class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white text-sm font-semibold transition">
-            + 자산 추가
-          </button>
-        </div>
-      </div>
-
-      <!-- 카테고리별 자산 그룹 -->
-      <div id="assetsGroupedContainer" class="space-y-4"></div>
-    </section>
-  </main>
-
-  <!-- 모바일 플로팅 빠른 기록 버튼 -->
-  <button id="btnQuickAddFab" type="button"
-    class="sm:hidden fixed bottom-6 right-5 z-30 w-14 h-14 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white shadow-float flex items-center justify-center text-2xl font-bold transition"
-    aria-label="빠른 기록">
-    +
-  </button>
-
-  <!-- ==================== 빠른 기록 모달 ==================== -->
-  <div id="txModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-slide-up max-h-[92vh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 id="txModalTitle" class="text-lg font-bold text-slate-900">빠른 기록</h2>
-        <button type="button" data-close="txModal" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
-      </div>
-
-      <!-- 수입/지출 토글 -->
-      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl">
-        <button id="txTypeExpense" type="button" class="py-2.5 rounded-xl text-sm font-bold bg-white text-rose-600 shadow-sm transition">지출</button>
-        <button id="txTypeIncome" type="button" class="py-2.5 rounded-xl text-sm font-bold text-slate-600 transition">수입</button>
-      </div>
-
-      <!-- 금액 입력 -->
-      <div>
-        <label class="block text-xs font-semibold text-slate-500 mb-1.5">금액 (KRW)</label>
-        <div class="relative">
-          <input id="txAmount" type="number" inputmode="numeric" min="0" step="1" placeholder="0"
-            class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-blue-600 focus:outline-none text-2xl font-extrabold text-slate-900 tabular-nums" />
-          <button id="txAmountClear" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-slate-700 px-2 py-1">초기화</button>
-        </div>
-        <!-- 빠른 금액 버튼 -->
-        <div class="flex flex-wrap gap-1.5 mt-2">
-          <button type="button" data-add-amt="1000" class="quick-amt px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">+1천</button>
-          <button type="button" data-add-amt="5000" class="quick-amt px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">+5천</button>
-          <button type="button" data-add-amt="10000" class="quick-amt px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">+1만</button>
-          <button type="button" data-add-amt="50000" class="quick-amt px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">+5만</button>
-          <button type="button" data-add-amt="100000" class="quick-amt px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">+10만</button>
-        </div>
-      </div>
-
-      <!-- 카테고리 칩 -->
-      <div>
-        <label class="block text-xs font-semibold text-slate-500 mb-1.5">카테고리</label>
-        <div id="txCategoryChips" class="flex flex-wrap gap-2"></div>
-      </div>
-
-      <!-- 변동 자산 선택 -->
-      <div>
-        <label class="block text-xs font-semibold text-slate-500 mb-1.5">변동 자산 (거래 시 잔액 자동 반영)</label>
-        <select id="txAssetSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 focus:border-blue-600 focus:outline-none"></select>
-      </div>
-
-      <!-- 날짜 & 메모 -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 mb-1">날짜</label>
-          <input id="txDate" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:border-blue-600 focus:outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 mb-1">메모 (선택)</label>
-          <input id="txMemo" type="text" placeholder="예: 점심 식사, 카페" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:border-blue-600 focus:outline-none" />
-        </div>
-      </div>
-
-      <button id="txSaveBtn" type="button"
-        class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-base shadow-sm transition">
-        완료
-      </button>
-    </div>
   </div>
 
-  <!-- ==================== 자산 추가/수정 모달 ==================== -->
-  <div id="assetModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-slide-up space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 id="assetModalTitle" class="text-lg font-bold text-slate-900">자산 추가</h2>
-        <button type="button" data-close="assetModal" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-500 mb-1">자산 이름</label>
-        <input id="assetNameInput" type="text" placeholder="예: 토스뱅크, 국민은행 급여통장" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-600 focus:outline-none" />
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-500 mb-1">자산 카테고리</label>
-        <select id="assetCategorySelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:border-blue-600 focus:outline-none"></select>
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-500 mb-1">현재 보유액 (KRW)</label>
-        <input id="assetBalanceInput" type="number" inputmode="numeric" step="1" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold tabular-nums focus:border-blue-600 focus:outline-none" />
-      </div>
-      <div class="flex gap-2 pt-1">
-        <button id="assetDeleteBtn" type="button" class="hidden px-4 py-3 rounded-xl bg-rose-50 text-rose-600 font-semibold text-sm hover:bg-rose-100">삭제</button>
-        <button id="assetSaveBtn" type="button" class="flex-1 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm">저장</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== 항목 관리(커스터마이징) 모달 ==================== -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold text-slate-900">카테고리 · 자산 항목 관리</h2>
-        <button type="button" data-close="settingsModal" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
-      </div>
-
-      <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
-        <button data-cfg-tab="expenseCat" class="cfg-tab flex-1 py-2 rounded-lg bg-white text-slate-900 shadow-sm">지출 카테고리</button>
-        <button data-cfg-tab="incomeCat" class="cfg-tab flex-1 py-2 rounded-lg text-slate-600">수입 카테고리</button>
-        <button data-cfg-tab="assetCat" class="cfg-tab flex-1 py-2 rounded-lg text-slate-600">자산 카테고리</button>
-      </div>
-
-      <div class="flex gap-2">
-        <input id="newCfgName" type="text" placeholder="새 항목 이름 입력" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-600 focus:outline-none" />
-        <button id="btnAddCfg" type="button" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">추가</button>
-      </div>
-
-      <ul id="cfgList" class="space-y-2"></ul>
-    </div>
-  </div>
-
-  <!-- ==================== 백업/복원 모달 ==================== -->
-  <div id="backupModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-slide-up space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold text-slate-900">데이터 백업 및 복원</h2>
-        <button type="button" data-close="backupModal" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
-      </div>
-      <p class="text-xs text-slate-500 leading-relaxed">
-        모든 데이터는 브라우저 <strong>localStorage</strong>에 저장됩니다. JSON 파일로 내보내면 다른 기기나 브라우저에서도 동일하게 복원할 수 있습니다.
-      </p>
-
-      <div class="space-y-2.5">
-        <button id="btnExportJson" type="button" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">
-          JSON 백업 파일 다운로드
-        </button>
-
-        <label class="block">
-          <span class="sr-only">JSON 파일 선택</span>
-          <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
-          <div id="btnImportTrigger" class="w-full py-3 rounded-xl border-2 border-dashed border-blue-300 bg-blue-50/60 hover:bg-blue-50 text-blue-700 text-sm font-semibold text-center cursor-pointer transition">
-            JSON 백업 파일 불러오기 (덮어쓰기)
-          </div>
-        </label>
-
-        <button id="btnSeedDemo" type="button" class="w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold">
-          샘플 데모 데이터 채우기 (기존 데이터 덮어쓰기)
+  <!-- [SUB-03-2] 빠른 기록 팝업 (추가 및 수정 공용) -->
+  <div class="modal-backdrop" id="recordModal" role="dialog" aria-modal="true" aria-labelledby="recordModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="recordModalTitle">빠른 기록 ∫ +</h2>
+        <button type="button" class="icon-btn" id="btnCloseRecordModal" aria-label="닫기" style="border:none; min-width:38px; min-height:38px;">
+          <svg class="icon"><use href="#ico-close"></use></svg>
         </button>
       </div>
+      <div class="modal-body">
+        <div class="type-toggle">
+          <button type="button" class="type-btn" id="recTypeIncome" data-type="income">수입 (+)</button>
+          <button type="button" class="type-btn active-expense" id="recTypeExpense" data-type="expense">지출 (-)</button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="recDate">날짜</label>
+          <input type="date" id="recDate" class="input tabular" />
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">금액</span>
+          <div class="amount-display-box">
+            <span class="muted-text" style="font-weight:700;">KRW</span>
+            <div class="amount-display-val tabular" id="recAmountDisplay">0원</div>
+          </div>
+          <div class="quick-chips">
+            <button type="button" class="chip-btn" data-chip="+10000">+1만</button>
+            <button type="button" class="chip-btn" data-chip="+50000">+5만</button>
+            <button type="button" class="chip-btn" data-chip="+100000">+10만</button>
+            <button type="button" class="chip-btn" data-chip="000">000</button>
+            <button type="button" class="chip-btn" data-chip="clear">C</button>
+          </div>
+          <div class="keypad" aria-label="숫자 키패드">
+            <button type="button" class="key-btn" data-key="1">1</button>
+            <button type="button" class="key-btn" data-key="2">2</button>
+            <button type="button" class="key-btn" data-key="3">3</button>
+            <button type="button" class="key-btn" data-key="4">4</button>
+            <button type="button" class="key-btn" data-key="5">5</button>
+            <button type="button" class="key-btn" data-key="6">6</button>
+            <button type="button" class="key-btn" data-key="7">7</button>
+            <button type="button" class="key-btn" data-key="8">8</button>
+            <button type="button" class="key-btn" data-key="9">9</button>
+            <button type="button" class="key-btn" data-key="000">000</button>
+            <button type="button" class="key-btn" data-key="0">0</button>
+            <button type="button" class="key-btn" data-key="back" aria-label="지우기">
+              <svg class="icon"><use href="#ico-backspace"></use></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">카테고리 선택</span>
+          <div class="choice-grid" id="recCategoryGrid"></div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">변동 자산 선택</span>
+          <div class="choice-grid" id="recAssetGrid"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="recMemo">메모 (선택)</label>
+          <input type="text" id="recMemo" class="input" placeholder="예: 점심 식사, 월급, 교통카드" maxlength="60" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger hidden" id="btnDeleteRecord" style="flex:0.45;">삭제</button>
+        <button type="button" class="btn btn-dark" id="btnSaveRecord" style="flex:1;">완료 (기록하기)</button>
+      </div>
     </div>
   </div>
+
+  <!-- [SUB-03-3] 설정, 순서 변경, 백업 팝업 -->
+  <div class="modal-backdrop" id="manageModal" role="dialog" aria-modal="true" aria-labelledby="manageModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="manageModalTitle">항목·자산 관리 & 백업</h2>
+        <button type="button" class="icon-btn" id="btnCloseManageModal" aria-label="닫기" style="border:none; min-width:38px; min-height:38px;">
+          <svg class="icon"><use href="#ico-close"></use></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="manage-tabs" id="manageTabs">
+          <button type="button" class="manage-tab-btn active" data-mtab="expenseCat">지출 카테고리</button>
+          <button type="button" class="manage-tab-btn" data-mtab="incomeCat">수입 카테고리</button>
+          <button type="button" class="manage-tab-btn" data-mtab="assetCat">자산 카테고리</button>
+          <button type="button" class="manage-tab-btn" data-mtab="assets">자산 항목</button>
+          <button type="button" class="manage-tab-btn" data-mtab="backup">백업·초기화</button>
+        </div>
+        <div id="manageContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 자산 추가/수정/잔액조정 모달 -->
+  <div class="modal-backdrop" id="assetEditModal" role="dialog" aria-modal="true" aria-labelledby="assetEditModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="assetEditModalTitle">자산 항목 추가</h2>
+        <button type="button" class="icon-btn" id="btnCloseAssetEditModal" aria-label="닫기" style="border:none; min-width:38px; min-height:38px;">
+          <svg class="icon"><use href="#ico-close"></use></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label" for="assetCatSelect">자산 카테고리</label>
+          <select id="assetCatSelect" class="select"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="assetNameInput">은행 / 계좌 / 카드명</label>
+          <input type="text" id="assetNameInput" class="input" placeholder="예: 신한은행, 토스뱅크, 국민카드" maxlength="30" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="assetBalanceInput">현재 잔액 (원, 부채/카드는 음수 가능)</label>
+          <input type="number" id="assetBalanceInput" class="input tabular" step="1" placeholder="0" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="assetMemoInput">메모 (선택)</label>
+          <input type="text" id="assetMemoInput" class="input" placeholder="예: 급여통장, 비상금, 결제일 14일" maxlength="50" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="btnCancelAssetEdit" style="flex:0.4;">취소</button>
+        <button type="button" class="btn btn-dark" id="btnSaveAssetEdit" style="flex:1;">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 앱 내부 확인(컨펌) 모달 (alert/confirm 대체) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-sheet" style="max-width:380px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirmModalTitle">확인</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" style="margin:0; font-size:14px; color:var(--text-secondary); line-height:1.6;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="btnConfirmCancel" style="flex:1;">취소</button>
+        <button type="button" class="btn btn-dark" id="btnConfirmOk" style="flex:1;">계속</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <script>
-    /**
-     * 머니로그 상태 관리 및 저장소 모듈
-     * - GitHub Pages 정적 호스팅 및 추후 Capacitor/PWA 래핑에 적합한 구조
+    /* === [SEC-04] 데이터 구조와 기본값 ===
+     * 요약: 앱 상태 데이터 구조와 처음 시작용 한국어 예시 데이터, 공통 도우미 함수를 정의합니다.
+     * - [SUB-04-1] 처음 시작용 예시 데이터
+     * - [SUB-04-2] 데이터 다루는 도우미
      */
-    const STORAGE_KEY = 'moneylog_state_v1';
-    const SCHEMA_VERSION = 1;
 
-    const DEFAULT_STATE = () => ({
-      version: SCHEMA_VERSION,
-      expenseCategories: ['식비', '교통비', '카페/간식', '쇼핑', '주거/통신', '의료/건강', '문화/여가'],
-      incomeCategories: ['월급', '용돈', '부수입', '이자/배당', '기타수입'],
-      assetCategories: ['입출금', '저축/예금', '투자', '현금'],
-      assets: [
-        { id: 'a1', name: '토스뱅크', category: '입출금', balance: 1250000 },
-        { id: 'a2', name: '국민은행 급여통장', category: '입출금', balance: 2400000 },
-        { id: 'a3', name: '카카오뱅크 적금', category: '저축/예금', balance: 5000000 },
-        { id: 'a4', name: '증권 계좌', category: '투자', balance: 3200000 },
-        { id: 'a5', name: '지갑 현금', category: '현금', balance: 85000 }
-      ],
-      transactions: []
-    });
+    // --- [SUB-04-1] 처음 시작용 예시 데이터 ---
+    const STORAGE_KEY = 'integral_ledger_data_v1';
 
-    function createDemoTransactions() {
+    function createSampleData() {
       const today = new Date();
-      const fmt = (offsetDays) => {
+      const fmt = (daysAgo) => {
         const d = new Date(today);
-        d.setDate(d.getDate() - offsetDays);
-        return d.toISOString().slice(0, 10);
+        d.setDate(d.getDate() - daysAgo);
+        return formatDateYMD(d);
       };
-      return [
-        { id: 't1', type: 'income', amount: 3200000, category: '월급', assetId: 'a2', date: fmt(12), memo: '12월 급여' },
-        { id: 't2', type: 'expense', amount: 14500, category: '식비', assetId: 'a1', date: fmt(4), memo: '점심 국밥' },
-        { id: 't3', type: 'expense', amount: 6200, category: '카페/간식', assetId: 'a1', date: fmt(3), memo: '아메리카노' },
-        { id: 't4', type: 'expense', amount: 48000, category: '교통비', assetId: 'a1', date: fmt(2), memo: '기후동행카드 충전' },
-        { id: 't5', type: 'expense', amount: 89000, category: '쇼핑', assetId: 'a1', date: fmt(1), memo: '생활용품' },
-        { id: 't6', type: 'income', amount: 50000, category: '용돈', assetId: 'a5', date: fmt(0), memo: '부모님 용돈' }
-      ];
+
+      return {
+        version: 1,
+        incomeCategories: [
+          { id: 'ic_salary', name: '급여' },
+          { id: 'ic_side', name: '부수입' },
+          { id: 'ic_interest', name: '이자/배당' },
+          { id: 'ic_allowance', name: '용돈/기타' }
+        ],
+        expenseCategories: [
+          { id: 'ec_food', name: '식비' },
+          { id: 'ec_cafe', name: '카페/간식' },
+          { id: 'ec_transport', name: '교통비' },
+          { id: 'ec_housing', name: '주거/통신' },
+          { id: 'ec_shopping', name: '쇼핑' },
+          { id: 'ec_health', name: '건강/의료' },
+          { id: 'ec_etc', name: '기타' }
+        ],
+        assetCategories: [
+          { id: 'ac_cash', name: '현금/은행' },
+          { id: 'ac_invest', name: '투자/증권' },
+          { id: 'ac_debt', name: '카드/부채' }
+        ],
+        assets: [
+          { id: 'as_shinhan', categoryId: 'ac_cash', name: '신한은행', balance: 3450000, memo: '주거래 급여통장' },
+          { id: 'as_toss', categoryId: 'ac_cash', name: '토스뱅크', balance: 1280000, memo: '생활비/파킹통장' },
+          { id: 'as_cash', categoryId: 'ac_cash', name: '현금', balance: 120000, memo: '지갑 비상금' },
+          { id: 'as_kiwoom', categoryId: 'ac_invest', name: '키움증권', balance: 8900000, memo: '국내/해외 ETF' },
+          { id: 'as_kbcard', categoryId: 'ac_debt', name: '국민카드', balance: -420000, memo: '매월 14일 결제' }
+        ],
+        transactions: [
+          { id: 'tx_1', type: 'income', date: fmt(18), amount: 3200000, categoryId: 'ic_salary', assetId: 'as_shinhan', memo: '월 급여' },
+          { id: 'tx_2', type: 'expense', date: fmt(15), amount: 550000, categoryId: 'ec_housing', assetId: 'as_shinhan', memo: '월세 및 관리비' },
+          { id: 'tx_3', type: 'expense', date: fmt(10), amount: 18500, categoryId: 'ec_food', assetId: 'as_kbcard', memo: '점심 식사' },
+          { id: 'tx_4', type: 'expense', date: fmt(7), amount: 5500, categoryId: 'ec_cafe', assetId: 'as_toss', memo: '아메리카노' },
+          { id: 'tx_5', type: 'expense', date: fmt(4), amount: 62000, categoryId: 'ec_transport', assetId: 'as_kbcard', memo: '대중교통 월 정산' },
+          { id: 'tx_6', type: 'income', date: fmt(2), amount: 180000, categoryId: 'ic_side', assetId: 'as_toss', memo: '중고거래 및 부수입' },
+          { id: 'tx_7', type: 'expense', date: fmt(1), amount: 14500, categoryId: 'ec_food', assetId: 'as_toss', memo: '저녁 장보기' },
+          { id: 'tx_8', type: 'expense', date: fmt(0), amount: 4800, categoryId: 'ec_cafe', assetId: 'as_cash', memo: '편의점 간식' }
+        ]
+      };
     }
 
-    let state = loadState();
+    let appData = createSampleData();
+    const uiState = {
+      activeTab: 'ledger',
+      periodMode: 'month',
+      anchorDate: new Date(),
+      filterType: 'all',
+      filterCategory: 'all',
+      searchQuery: '',
+      manageTab: 'expenseCat',
+      statsMode: 'month',
+      recordDraft: { editId: null, type: 'expense', date: '', amountStr: '0', categoryId: '', assetId: '', memo: '' },
+      assetEditId: null,
+      confirmCallback: null
+    };
 
-    // UI 상태
-    let activeTab = 'ledger';
-    let ledgerPeriod = 'month';
-    let periodOffset = 0;
-    let typeFilter = 'all';
-    let statsPeriod = 'month';
-    let cfgTab = 'expenseCat';
+    // --- [SUB-04-2] 데이터 다루는 도우미 ---
+    function uid(prefix) {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
 
-    // 모달 임시 상태
-    let editingTxId = null;
-    let txType = 'expense';
-    let txSelectedCategory = '';
-    let editingAssetId = null;
+    function formatDateYMD(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
 
-    function loadState() {
+    function parseDateYMD(str) {
+      const [y, m, d] = (str || '').split('-').map(Number);
+      if (!y || !m || !d) return new Date();
+      return new Date(y, m - 1, d);
+    }
+
+    function formatKRW(num, showSign = false) {
+      const n = Math.round(Number(num) || 0);
+      const absStr = Math.abs(n).toLocaleString('ko-KR');
+      if (showSign) {
+        if (n > 0) return `+${absStr}원`;
+        if (n < 0) return `-${absStr}원`;
+      }
+      return (n < 0 ? '-' : '') + absStr + '원';
+    }
+
+    function formatCompactKRW(num) {
+      const n = Math.round(Number(num) || 0);
+      const abs = Math.abs(n);
+      const sign = n < 0 ? '-' : '';
+      if (abs >= 100000000) return `${sign}${(abs / 100000000).toFixed(1).replace(/\.0$/, '')}억`;
+      if (abs >= 10000) return `${sign}${(abs / 10000).toFixed(0)}만`;
+      return `${sign}${abs.toLocaleString('ko-KR')}`;
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getWeekdayKo(ymd) {
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      return days[parseDateYMD(ymd).getDay()];
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    }
+
+    function openConfirm(title, message, okLabel, onOk) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      document.getElementById('btnConfirmOk').textContent = okLabel || '계속';
+      uiState.confirmCallback = onOk;
+      document.getElementById('confirmModal').classList.add('active');
+    }
+
+    function closeConfirm() {
+      uiState.confirmCallback = null;
+      document.getElementById('confirmModal').classList.remove('active');
+    }
+
+    function findCategoryName(type, id) {
+      const list = type === 'income' ? appData.incomeCategories : appData.expenseCategories;
+      const found = list.find(c => c.id === id);
+      return found ? found.name : '미분류';
+    }
+
+    function findAssetName(id) {
+      const found = appData.assets.find(a => a.id === id);
+      return found ? found.name : '삭제된 자산';
+    }
+
+    /* === [SEC-05] 브라우저 저장 및 JSON 백업 ===
+     * 요약: 모든 변경 사항을 localStorage에 자동 저장하고, JSON 내보내기/검증/불러오기를 처리합니다.
+     * - [SUB-05-1] localStorage 자동 저장
+     * - [SUB-05-2] 파일 내보내기, 검사, 불러오기
+     */
+
+    // --- [SUB-05-1] localStorage 자동 저장 ---
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (err) {
+        showToast('저장 공간이 부족하여 저장하지 못했습니다.');
+      }
+    }
+
+    function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
-          const initial = DEFAULT_STATE();
-          initial.transactions = createDemoTransactions();
-          saveState(initial);
-          return initial;
+          appData = createSampleData();
+          saveData();
+          return;
         }
         const parsed = JSON.parse(raw);
-        return { ...DEFAULT_STATE(), ...parsed };
-      } catch (err) {
-        console.error('상태 로드 실패:', err);
-        return DEFAULT_STATE();
-      }
-    }
-
-    function saveState(nextState = state) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
-      } catch (err) {
-        showToast('저장 공간이 부족하거나 브라우저 저장소가 비활성화되어 있습니다.', 'error');
-      }
-    }
-
-    function formatKRW(num) {
-      const n = Number(num) || 0;
-      return (n < 0 ? '-' : '') + '₩' + Math.abs(Math.round(n)).toLocaleString('ko-KR');
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      const color = type === 'error' ? 'bg-rose-600' : type === 'success' ? 'bg-emerald-600' : 'bg-slate-900';
-      el.className = `${color} text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-2xl shadow-lg animate-slide-up`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.2s';
-        setTimeout(() => el.remove(), 220);
-      }, 2400);
-    }
-
-    function uid(prefix = 'id') {
-      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-    }
-
-    // ==================== 기간 계산 ====================
-    function getPeriodRange(period, offset = 0) {
-      const now = new Date();
-      if (period === 'week') {
-        const day = now.getDay(); // 0=일
-        const diffToMon = day === 0 ? -6 : 1 - day;
-        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon + offset * 7);
-        const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
-        const label = `${start.getMonth() + 1}/${start.getDate()} ~ ${end.getMonth() + 1}/${end.getDate()}`;
-        return { start, end, label };
-      }
-      if (period === 'month') {
-        const start = new Date(now.getFullYear(), now.getMonth() + offset, 1);
-        const end = new Date(now.getFullYear(), now.getMonth() + offset + 1, 0);
-        const label = `${start.getFullYear()}년 ${start.getMonth() + 1}월`;
-        return { start, end, label };
-      }
-      const year = now.getFullYear() + offset;
-      const start = new Date(year, 0, 1);
-      const end = new Date(year, 11, 31);
-      return { start, end, label: `${year}년` };
-    }
-
-    function parseLocalDate(str) {
-      const [y, m, d] = (str || '').split('-').map(Number);
-      return new Date(y || 1970, (m || 1) - 1, d || 1);
-    }
-
-    function getFilteredTransactions(period, offset) {
-      const { start, end } = getPeriodRange(period, offset);
-      return state.transactions
-        .filter(t => {
-          const d = parseLocalDate(t.date);
-          return d >= start && d <= end;
-        })
-        .sort((a, b) => b.date.localeCompare(a.date));
-    }
-
-    // ==================== 렌더링 ====================
-    function renderAll() {
-      renderTabs();
-      renderLedger();
-      renderStats();
-      renderAssets();
-    }
-
-    function renderTabs() {
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === activeTab;
-        btn.classList.toggle('border-blue-600', isActive);
-        btn.classList.toggle('text-blue-600', isActive);
-        btn.classList.toggle('border-transparent', !isActive);
-        btn.classList.toggle('text-slate-500', !isActive);
-      });
-      document.querySelectorAll('.tab-panel').forEach(panel => {
-        panel.classList.toggle('hidden', panel.id !== `tab-${activeTab}`);
-      });
-    }
-
-    function renderLedger() {
-      const { label } = getPeriodRange(ledgerPeriod, periodOffset);
-      document.getElementById('ledgerPeriodLabel').textContent = label;
-
-      document.querySelectorAll('.period-btn').forEach(btn => {
-        const active = btn.dataset.period === ledgerPeriod;
-        btn.className = `period-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
-          active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-        }`;
-      });
-
-      const periodTxs = getFilteredTransactions(ledgerPeriod, periodOffset);
-      const income = periodTxs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-      const expense = periodTxs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
-      const net = income - expense;
-
-      document.getElementById('ledgerIncomeTotal').textContent = formatKRW(income);
-      document.getElementById('ledgerExpenseTotal').textContent = formatKRW(expense);
-      const netEl = document.getElementById('ledgerNetTotal');
-      netEl.textContent = (net > 0 ? '+' : '') + formatKRW(net);
-      netEl.className = `text-xl sm:text-2xl font-extrabold mt-1 tabular-nums ${
-        net > 0 ? 'text-blue-600' : net < 0 ? 'text-rose-600' : 'text-slate-900'
-      }`;
-
-      document.querySelectorAll('.type-filter-btn').forEach(btn => {
-        const active = btn.dataset.typeFilter === typeFilter;
-        btn.className = `type-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition ${
-          active ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'
-        }`;
-      });
-
-      const listTxs = typeFilter === 'all' ? periodTxs : periodTxs.filter(t => t.type === typeFilter);
-      document.getElementById('ledgerCountLabel').textContent = `${listTxs.length}건`;
-
-      const container = document.getElementById('ledgerList');
-      if (listTxs.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl p-10 text-center border border-slate-100 shadow-soft">
-            <p class="text-slate-500 text-sm font-medium">이 기간에 기록된 내역이 없습니다.</p>
-            <button type="button" onclick="openTxModal()" class="mt-4 px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">+ 첫 거래 기록하기</button>
-          </div>`;
-        return;
-      }
-
-      const assetMap = Object.fromEntries(state.assets.map(a => [a.id, a]));
-      container.innerHTML = listTxs.map(tx => {
-        const asset = assetMap[tx.assetId];
-        const isIncome = tx.type === 'income';
-        return `
-          <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-soft flex items-center justify-between gap-3 hover:border-slate-200 transition">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-sm font-bold shrink-0 ${
-                isIncome ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
-              }">
-                ${isIncome ? '수입' : '지출'}
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="font-bold text-slate-900 text-sm truncate">${escapeHtml(tx.category)}</span>
-                  ${asset ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 truncate">${escapeHtml(asset.name)}</span>` : ''}
-                </div>
-                <p class="text-xs text-slate-500 truncate mt-0.5">${tx.date}${tx.memo ? ` · ${escapeHtml(tx.memo)}` : ''}</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="font-extrabold text-sm sm:text-base tabular-nums ${isIncome ? 'text-emerald-600' : 'text-rose-600'}">
-                ${isIncome ? '+' : '-'}${formatKRW(tx.amount)}
-              </span>
-              <button type="button" onclick="openTxModal('${tx.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">수정</button>
-              <button type="button" onclick="deleteTx('${tx.id}')" class="px-2 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50">삭제</button>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    // ==================== 통계 차트 (자체 SVG) ====================
-    function renderStats() {
-      document.querySelectorAll('.stats-period-btn').forEach(btn => {
-        const active = btn.dataset.statsPeriod === statsPeriod;
-        btn.className = `stats-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-          active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
-        }`;
-      });
-
-      renderBarChart();
-      renderExpensePie();
-      renderAssetPie();
-    }
-
-    function renderBarChart() {
-      const container = document.getElementById('barChartContainer');
-      const buckets = [];
-      const now = new Date();
-
-      for (let i = 5; i >= 0; i--) {
-        const offset = -i;
-        const { start, end, label } = getPeriodRange(statsPeriod, offset);
-        const txs = state.transactions.filter(t => {
-          const d = parseLocalDate(t.date);
-          return d >= start && d <= end;
-        });
-        buckets.push({
-          label,
-          income: txs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0),
-          expense: txs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0)
-        });
-      }
-
-      const maxVal = Math.max(1, ...buckets.flatMap(b => [b.income, b.expense]));
-      const w = 640, h = 230, padBottom = 34, padTop = 16;
-      const chartH = h - padBottom - padTop;
-      const groupW = w / buckets.length;
-
-      const bars = buckets.map((b, idx) => {
-        const x = idx * groupW + groupW * 0.18;
-        const barW = groupW * 0.28;
-        const incH = (b.income / maxVal) * chartH;
-        const expH = (b.expense / maxVal) * chartH;
-        return `
-          <rect x="${x}" y="${padTop + chartH - incH}" width="${barW}" height="${incH}" rx="4" fill="#10b981" />
-          <rect x="${x + barW + 4}" y="${padTop + chartH - expH}" width="${barW}" height="${expH}" rx="4" fill="#f43f5e" />
-          <text x="${x + barW + 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#64748b">${escapeHtml(b.label)}</text>
-        `;
-      }).join('');
-
-      container.innerHTML = `
-        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full">
-          <line x1="0" y1="${padTop + chartH}" x2="${w}" y2="${padTop + chartH}" stroke="#e2e8f0" stroke-width="1.5" />
-          ${bars}
-        </svg>`;
-    }
-
-    function renderDonut(container, items, emptyText) {
-      const total = items.reduce((s, i) => s + Math.max(0, i.value), 0);
-      if (total <= 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 py-8">${emptyText}</p>`;
-        return;
-      }
-      const palette = ['#2563eb', '#10b981', '#f59e0b', '#f43f5e', '#8b5cf6', '#06b6d4', '#64748b'];
-      const r = 56, cx = 72, cy = 72, circ = 2 * Math.PI * r;
-      let acc = 0;
-
-      const circles = items.map((item, idx) => {
-        const ratio = item.value / total;
-        const dash = ratio * circ;
-        const offset = -acc * circ;
-        acc += ratio;
-        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${palette[idx % palette.length]}" stroke-width="20"
-          stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${offset}" transform="rotate(-90 ${cx} ${cy})" />`;
-      }).join('');
-
-      const legend = items.slice(0, 6).map((item, idx) => {
-        const pct = ((item.value / total) * 100).toFixed(1);
-        return `
-          <div class="flex items-center justify-between gap-3 text-xs">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${palette[idx % palette.length]}"></span>
-              <span class="text-slate-700 font-medium truncate">${escapeHtml(item.label)}</span>
-            </div>
-            <span class="text-slate-900 font-bold tabular-nums shrink-0">${pct}%</span>
-          </div>`;
-      }).join('');
-
-      container.innerHTML = `
-        <svg viewBox="0 0 144 144" class="w-36 h-36 shrink-0">${circles}</svg>
-        <div class="flex-1 w-full space-y-2">${legend}</div>`;
-    }
-
-    function renderExpensePie() {
-      const txs = getFilteredTransactions(statsPeriod, 0).filter(t => t.type === 'expense');
-      const map = {};
-      txs.forEach(t => { map[t.category] = (map[t.category] || 0) + t.amount; });
-      const items = Object.entries(map).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
-      renderDonut(document.getElementById('expensePieContainer'), items, '선택 기간에 지출 데이터가 없습니다.');
-    }
-
-    function renderAssetPie() {
-      const map = {};
-      state.assets.forEach(a => {
-        map[a.category] = (map[a.category] || 0) + Math.max(0, Number(a.balance) || 0);
-      });
-      const items = Object.entries(map).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
-      renderDonut(document.getElementById('assetPieContainer'), items, '등록된 자산이 없습니다.');
-    }
-
-    // ==================== 자산 탭 ====================
-    function renderAssets() {
-      const total = state.assets.reduce((s, a) => s + (Number(a.balance) || 0), 0);
-      document.getElementById('totalAssetsAmount').textContent = formatKRW(total);
-
-      const container = document.getElementById('assetsGroupedContainer');
-      const categories = [...new Set([...state.assetCategories, ...state.assets.map(a => a.category)])];
-
-      container.innerHTML = categories.map(cat => {
-        const items = state.assets.filter(a => a.category === cat);
-        const catSum = items.reduce((s, a) => s + (Number(a.balance) || 0), 0);
-        return `
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-soft space-y-3">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-              <h3 class="text-sm font-bold text-slate-800">${escapeHtml(cat)}</h3>
-              <span class="text-sm font-extrabold text-blue-600 tabular-nums">${formatKRW(catSum)}</span>
-            </div>
-            ${items.length === 0 ? `<p class="text-xs text-slate-400">등록된 자산이 없습니다.</p>` : items.map(a => `
-              <div class="flex items-center justify-between gap-3 py-1.5">
-                <div class="min-w-0">
-                  <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(a.name)}</p>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="text-sm font-bold text-slate-800 tabular-nums">${formatKRW(a.balance)}</span>
-                  <button type="button" onclick="openAssetModal('${a.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">수정</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>`;
-      }).join('');
-    }
-
-    // ==================== 빠른 기록 모달 ====================
-    function openTxModal(txId = null) {
-      editingTxId = txId;
-      const modal = document.getElementById('txModal');
-      modal.classList.remove('hidden');
-
-      if (txId) {
-        const tx = state.transactions.find(t => t.id === txId);
-        if (!tx) return;
-        document.getElementById('txModalTitle').textContent = '기록 수정';
-        txType = tx.type;
-        document.getElementById('txAmount').value = tx.amount;
-        txSelectedCategory = tx.category;
-        document.getElementById('txDate').value = tx.date;
-        document.getElementById('txMemo').value = tx.memo || '';
-        renderTxAssetSelect(tx.assetId);
-      } else {
-        document.getElementById('txModalTitle').textContent = '빠른 기록';
-        txType = 'expense';
-        document.getElementById('txAmount').value = '';
-        txSelectedCategory = state.expenseCategories[0] || '';
-        document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
-        document.getElementById('txMemo').value = '';
-        renderTxAssetSelect(state.assets[0]?.id || '');
-      }
-      updateTxTypeToggle();
-      renderTxCategoryChips();
-    }
-
-    function updateTxTypeToggle() {
-      const expBtn = document.getElementById('txTypeExpense');
-      const incBtn = document.getElementById('txTypeIncome');
-      if (txType === 'expense') {
-        expBtn.className = 'py-2.5 rounded-xl text-sm font-bold bg-white text-rose-600 shadow-sm transition';
-        incBtn.className = 'py-2.5 rounded-xl text-sm font-bold text-slate-600 transition';
-      } else {
-        incBtn.className = 'py-2.5 rounded-xl text-sm font-bold bg-white text-emerald-600 shadow-sm transition';
-        expBtn.className = 'py-2.5 rounded-xl text-sm font-bold text-slate-600 transition';
-      }
-    }
-
-    function renderTxCategoryChips() {
-      const cats = txType === 'income' ? state.incomeCategories : state.expenseCategories;
-      if (!cats.includes(txSelectedCategory)) txSelectedCategory = cats[0] || '';
-      const wrap = document.getElementById('txCategoryChips');
-      wrap.innerHTML = cats.map(c => {
-        const active = c === txSelectedCategory;
-        return `<button type="button" data-cat="${escapeHtml(c)}" class="tx-cat-chip px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
-          active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-        }">${escapeHtml(c)}</button>`;
-      }).join('');
-      wrap.querySelectorAll('.tx-cat-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          txSelectedCategory = btn.dataset.cat;
-          renderTxCategoryChips();
-        });
-      });
-    }
-
-    function renderTxAssetSelect(selectedId) {
-      const sel = document.getElementById('txAssetSelect');
-      sel.innerHTML = `<option value="">자산 변동 없음</option>` + state.assets.map(a =>
-        `<option value="${a.id}" ${a.id === selectedId ? 'selected' : ''}>${escapeHtml(a.name)} (${formatKRW(a.balance)})</option>`
-      ).join('');
-    }
-
-    function applyAssetDelta(assetId, delta) {
-      if (!assetId || !delta) return;
-      const asset = state.assets.find(a => a.id === assetId);
-      if (asset) asset.balance = (Number(asset.balance) || 0) + delta;
-    }
-
-    function saveTx() {
-      const amount = Math.round(Number(document.getElementById('txAmount').value));
-      if (!amount || amount <= 0) {
-        showToast('금액을 1원 이상 입력해주세요.', 'error');
-        return;
-      }
-      const category = txSelectedCategory || (txType === 'income' ? '기타수입' : '기타');
-      const assetId = document.getElementById('txAssetSelect').value;
-      const date = document.getElementById('txDate').value || new Date().toISOString().slice(0, 10);
-      const memo = document.getElementById('txMemo').value.trim();
-
-      if (editingTxId) {
-        const idx = state.transactions.findIndex(t => t.id === editingTxId);
-        if (idx !== -1) {
-          const prev = state.transactions[idx];
-          // 기존 거래 롤백
-          applyAssetDelta(prev.assetId, prev.type === 'income' ? -prev.amount : prev.amount);
-          // 새 거래 반영
-          applyAssetDelta(assetId, txType === 'income' ? amount : -amount);
-          state.transactions[idx] = { ...prev, type: txType, amount, category, assetId, date, memo };
-          showToast('거래가 수정되고 자산 잔액이 반영되었습니다.', 'success');
+        if (validateBackupData(parsed)) {
+          appData = parsed;
+        } else {
+          appData = createSampleData();
+          saveData();
         }
-      } else {
-        applyAssetDelta(assetId, txType === 'income' ? amount : -amount);
-        state.transactions.push({ id: uid('tx'), type: txType, amount, category, assetId, date, memo });
-        showToast(`${txType === 'income' ? '수입' : '지출'}이 기록되었습니다.`, 'success');
-      }
-
-      saveState();
-      closeModal('txModal');
-      renderAll();
-    }
-
-    function deleteTx(txId) {
-      const idx = state.transactions.findIndex(t => t.id === txId);
-      if (idx === -1) return;
-      const tx = state.transactions[idx];
-      applyAssetDelta(tx.assetId, tx.type === 'income' ? -tx.amount : tx.amount);
-      state.transactions.splice(idx, 1);
-      saveState();
-      showToast('거래가 삭제되고 잔액이 복구되었습니다.', 'info');
-      renderAll();
-    }
-
-    // ==================== 자산 모달 ====================
-    function openAssetModal(assetId = null) {
-      editingAssetId = assetId;
-      const modal = document.getElementById('assetModal');
-      modal.classList.remove('hidden');
-
-      const catSel = document.getElementById('assetCategorySelect');
-      catSel.innerHTML = state.assetCategories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-
-      const delBtn = document.getElementById('assetDeleteBtn');
-      if (assetId) {
-        const asset = state.assets.find(a => a.id === assetId);
-        if (!asset) return;
-        document.getElementById('assetModalTitle').textContent = '자산 수정';
-        document.getElementById('assetNameInput').value = asset.name;
-        catSel.value = asset.category;
-        document.getElementById('assetBalanceInput').value = asset.balance;
-        delBtn.classList.remove('hidden');
-      } else {
-        document.getElementById('assetModalTitle').textContent = '자산 추가';
-        document.getElementById('assetNameInput').value = '';
-        catSel.value = state.assetCategories[0] || '입출금';
-        document.getElementById('assetBalanceInput').value = '';
-        delBtn.classList.add('hidden');
+      } catch (err) {
+        appData = createSampleData();
+        saveData();
       }
     }
 
-    function saveAsset() {
-      const name = document.getElementById('assetNameInput').value.trim();
-      const category = document.getElementById('assetCategorySelect').value;
-      const balance = Math.round(Number(document.getElementById('assetBalanceInput').value) || 0);
-      if (!name) {
-        showToast('자산 이름을 입력해주세요.', 'error');
-        return;
-      }
-      if (editingAssetId) {
-        const asset = state.assets.find(a => a.id === editingAssetId);
-        if (asset) Object.assign(asset, { name, category, balance });
-        showToast('자산이 수정되었습니다.', 'success');
-      } else {
-        state.assets.push({ id: uid('asset'), name, category, balance });
-        showToast('새 자산이 추가되었습니다.', 'success');
-      }
-      saveState();
-      closeModal('assetModal');
-      renderAssets();
-      renderStats();
+    // --- [SUB-05-2] 파일 내보내기, 검사, 불러오기 ---
+    function validateBackupData(obj) {
+      if (!obj || typeof obj !== 'object') return false;
+      return ['incomeCategories', 'expenseCategories', 'assetCategories', 'assets', 'transactions']
+        .every(key => Array.isArray(obj[key]));
     }
 
-    function deleteAsset() {
-      if (!editingAssetId) return;
-      state.assets = state.assets.filter(a => a.id !== editingAssetId);
-      saveState();
-      closeModal('assetModal');
-      showToast('자산이 삭제되었습니다.', 'info');
-      renderAssets();
-      renderStats();
-    }
-
-    // ==================== 커스터마이징 모달 ====================
-    function getCfgArray() {
-      if (cfgTab === 'expenseCat') return state.expenseCategories;
-      if (cfgTab === 'incomeCat') return state.incomeCategories;
-      return state.assetCategories;
-    }
-
-    function renderCfgList() {
-      document.querySelectorAll('.cfg-tab').forEach(btn => {
-        const active = btn.dataset.cfgTab === cfgTab;
-        btn.className = `cfg-tab flex-1 py-2 rounded-lg text-xs font-semibold transition ${
-          active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
-        }`;
-      });
-      const arr = getCfgArray();
-      const list = document.getElementById('cfgList');
-      list.innerHTML = arr.map((name, idx) => `
-        <li class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-100">
-          <span class="text-sm font-semibold text-slate-800">${escapeHtml(name)}</span>
-          <div class="flex items-center gap-1">
-            <button type="button" onclick="moveCfg(${idx}, -1)" class="px-2 py-1 rounded bg-white border border-slate-200 text-xs font-bold" ${idx === 0 ? 'disabled' : ''}>↑</button>
-            <button type="button" onclick="moveCfg(${idx}, 1)" class="px-2 py-1 rounded bg-white border border-slate-200 text-xs font-bold" ${idx === arr.length - 1 ? 'disabled' : ''}>↓</button>
-            <button type="button" onclick="removeCfg(${idx})" class="px-2 py-1 rounded bg-rose-50 text-rose-600 text-xs font-semibold">삭제</button>
-          </div>
-        </li>`).join('');
-    }
-
-    function moveCfg(idx, delta) {
-      const arr = getCfgArray();
-      const target = idx + delta;
-      if (target < 0 || target >= arr.length) return;
-      [arr[idx], arr[target]] = [arr[target], arr[idx]];
-      saveState();
-      renderCfgList();
-      renderAssets();
-    }
-
-    function removeCfg(idx) {
-      const arr = getCfgArray();
-      if (arr.length <= 1) {
-        showToast('최소 1개 이상의 항목이 필요합니다.', 'error');
-        return;
-      }
-      arr.splice(idx, 1);
-      saveState();
-      renderCfgList();
-      renderAssets();
-    }
-
-    // ==================== 백업 / 복원 ====================
-    function exportJson() {
-      const payload = { ...state, exportedAt: new Date().toISOString() };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    function exportBackupJSON() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+      const filename = `integral_backup_${stamp}.json`;
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `moneylog-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = filename;
+      document.body.appendChild(a);
       a.click();
+      a.remove();
       URL.revokeObjectURL(url);
-      showToast('백업 파일이 다운로드되었습니다.', 'success');
+      showToast(`백업 파일 다운로드: ${filename}`);
     }
 
-    function importJsonFile(file) {
+    function handleImportFile(file) {
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = () => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed.assets) || !Array.isArray(parsed.transactions)) {
-            throw new Error('올바른 머니로그 백업 파일이 아닙니다.');
+          const parsed = JSON.parse(String(reader.result));
+          if (!validateBackupData(parsed)) {
+            showToast('올바른 Integral 백업 JSON 파일이 아닙니다.');
+            return;
           }
-          state = { ...DEFAULT_STATE(), ...parsed, version: SCHEMA_VERSION };
-          saveState();
-          closeModal('backupModal');
-          renderAll();
-          showToast('백업 데이터를 성공적으로 복원했습니다.', 'success');
+          openConfirm(
+            '백업 데이터 복원',
+            '기존 데이터가 모두 대체됩니다. 계속하시겠습니까?',
+            '덮어쓰기',
+            () => {
+              appData = parsed;
+              saveData();
+              renderAll();
+              renderManageContent();
+              showToast('백업 데이터를 복원했습니다.');
+            }
+          );
         } catch (err) {
-          showToast(err.message || 'JSON 파싱에 실패했습니다.', 'error');
+          showToast('JSON 파일을 읽는 중 오류가 발생했습니다.');
         }
       };
-      reader.readAsText(file);
+      reader.readAsText(file, 'utf-8');
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
+    /* === [SEC-06] 가계부 및 자산 계산 ===
+     * 요약: 기록 추가/수정/삭제 시 자산 잔액을 자동 반영·롤백하며, 카테고리/자산 관리 및 기간별 합계를 계산합니다.
+     * - [SUB-06-1] 기록 추가·수정·삭제 및 잔액 되돌리기
+     * - [SUB-06-2] 항목·계좌 추가/삭제/순서 변경
+     * - [SUB-06-3] 주간·월간·연간 합계 계산
+     */
+
+    // --- [SUB-06-1] 기록 추가·수정·삭제 및 잔액 되돌리기 ---
+    function applyAssetDelta(tx, isRollback = false) {
+      const asset = appData.assets.find(a => a.id === tx.assetId);
+      if (!asset) return;
+      const sign = tx.type === 'income' ? 1 : -1;
+      const dir = isRollback ? -1 : 1;
+      asset.balance = Math.round((Number(asset.balance) || 0) + tx.amount * sign * dir);
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    function saveTransaction(payload, editId = null) {
+      if (editId) {
+        const idx = appData.transactions.findIndex(t => t.id === editId);
+        if (idx === -1) return;
+        const oldTx = appData.transactions[idx];
+        applyAssetDelta(oldTx, true);
+        const updatedTx = { ...oldTx, ...payload };
+        appData.transactions[idx] = updatedTx;
+        applyAssetDelta(updatedTx, false);
+        showToast('기록을 수정하고 잔액을 재계산했습니다.');
+      } else {
+        const newTx = { id: uid('tx'), ...payload };
+        appData.transactions.unshift(newTx);
+        applyAssetDelta(newTx, false);
+        showToast(newTx.type === 'income' ? '수입이 기록되었습니다.' : '지출이 기록되었습니다.');
+      }
+      saveData();
+      renderAll();
     }
 
-    // ==================== 이벤트 바인딩 ====================
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeTab = btn.dataset.tab;
-        renderTabs();
-      });
-    });
+    function deleteTransaction(txId) {
+      const idx = appData.transactions.findIndex(t => t.id === txId);
+      if (idx === -1) return;
+      applyAssetDelta(appData.transactions[idx], true);
+      appData.transactions.splice(idx, 1);
+      saveData();
+      renderAll();
+      showToast('기록 삭제 및 자산 잔액이 복구되었습니다.');
+    }
 
-    document.querySelectorAll('.period-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        ledgerPeriod = btn.dataset.period;
-        periodOffset = 0;
-        renderLedger();
-      });
-    });
+    // --- [SUB-06-2] 항목·계좌 추가/삭제/순서 변경 ---
+    function moveItemOrder(listKey, index, direction) {
+      const list = appData[listKey];
+      if (!Array.isArray(list)) return;
+      const targetIdx = index + direction;
+      if (targetIdx < 0 || targetIdx >= list.length) return;
+      const temp = list[index];
+      list[index] = list[targetIdx];
+      list[targetIdx] = temp;
+      saveData();
+      renderAll();
+      renderManageContent();
+    }
 
-    document.getElementById('btnPrevPeriod').addEventListener('click', () => { periodOffset -= 1; renderLedger(); });
-    document.getElementById('btnNextPeriod').addEventListener('click', () => { periodOffset += 1; renderLedger(); });
+    function addCategory(listKey, name) {
+      const trimmed = name.trim();
+      if (!trimmed) { showToast('이름을 입력해 주세요.'); return; }
+      const prefix = listKey === 'incomeCategories' ? 'ic' : listKey === 'expenseCategories' ? 'ec' : 'ac';
+      appData[listKey].push({ id: uid(prefix), name: trimmed });
+      saveData();
+      renderAll();
+      renderManageContent();
+      showToast(`'${trimmed}' 항목을 추가했습니다.`);
+    }
 
-    document.querySelectorAll('.type-filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        typeFilter = btn.dataset.typeFilter;
-        renderLedger();
-      });
-    });
-
-    document.querySelectorAll('.stats-period-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        statsPeriod = btn.dataset.statsPeriod;
-        renderStats();
-      });
-    });
-
-    document.getElementById('btnQuickAddHeader').addEventListener('click', () => openTxModal());
-    document.getElementById('btnQuickAddFab').addEventListener('click', () => openTxModal());
-    document.getElementById('btnAddAsset').addEventListener('click', () => openAssetModal());
-
-    document.getElementById('txTypeExpense').addEventListener('click', () => { txType = 'expense'; updateTxTypeToggle(); renderTxCategoryChips(); });
-    document.getElementById('txTypeIncome').addEventListener('click', () => { txType = 'income'; updateTxTypeToggle(); renderTxCategoryChips(); });
-    document.getElementById('txAmountClear').addEventListener('click', () => { document.getElementById('txAmount').value = ''; });
-
-    document.querySelectorAll('.quick-amt').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const cur = Number(document.getElementById('txAmount').value) || 0;
-        document.getElementById('txAmount').value = cur + Number(btn.dataset.addAmt);
-      });
-    });
-
-    document.getElementById('txSaveBtn').addEventListener('click', saveTx);
-    document.getElementById('assetSaveBtn').addEventListener('click', saveAsset);
-    document.getElementById('assetDeleteBtn').addEventListener('click', deleteAsset);
-
-    document.getElementById('btnSettingsModal').addEventListener('click', () => {
-      document.getElementById('settingsModal').classList.remove('hidden');
-      renderCfgList();
-    });
-
-    document.querySelectorAll('.cfg-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        cfgTab = btn.dataset.cfgTab;
-        renderCfgList();
-      });
-    });
-
-    document.getElementById('btnAddCfg').addEventListener('click', () => {
-      const input = document.getElementById('newCfgName');
-      const name = input.value.trim();
-      if (!name) return;
-      const arr = getCfgArray();
-      if (arr.includes(name)) {
-        showToast('이미 존재하는 항목입니다.', 'error');
+    function deleteCategory(listKey, id) {
+      if (appData[listKey].length <= 1) {
+        showToast('최소 1개의 항목은 남겨두어야 합니다.');
         return;
       }
-      arr.push(name);
-      input.value = '';
-      saveState();
-      renderCfgList();
-      renderAssets();
-    });
-
-    document.getElementById('btnBackupModal').addEventListener('click', () => {
-      document.getElementById('backupModal').classList.remove('hidden');
-    });
-    document.getElementById('btnExportJson').addEventListener('click', exportJson);
-    document.getElementById('btnImportTrigger').addEventListener('click', () => document.getElementById('importJsonInput').click());
-    document.getElementById('importJsonInput').addEventListener('change', (e) => {
-      importJsonFile(e.target.files?.[0]);
-      e.target.value = '';
-    });
-
-    document.getElementById('btnSeedDemo').addEventListener('click', () => {
-      state = DEFAULT_STATE();
-      state.transactions = createDemoTransactions();
-      saveState();
-      closeModal('backupModal');
+      if (listKey === 'assetCategories' && appData.assets.some(a => a.categoryId === id)) {
+        showToast('이 카테고리에 속한 자산이 있어 삭제할 수 없습니다.');
+        return;
+      }
+      appData[listKey] = appData[listKey].filter(c => c.id !== id);
+      saveData();
       renderAll();
-      showToast('샘플 데모 데이터가 적용되었습니다.', 'success');
-    });
+      renderManageContent();
+      showToast('항목을 삭제했습니다.');
+    }
 
-    document.querySelectorAll('[data-close]').forEach(btn => {
-      btn.addEventListener('click', () => closeModal(btn.dataset.close));
-    });
+    function deleteAssetItem(assetId) {
+      if (appData.assets.length <= 1) {
+        showToast('최소 1개의 자산은 남겨두어야 합니다.');
+        return;
+      }
+      openConfirm('자산 삭제', '이 자산 항목을 삭제하시겠습니까? 기존 거래 내역은 "삭제된 자산"으로 유지됩니다.', '삭제', () => {
+        appData.assets = appData.assets.filter(a => a.id !== assetId);
+        saveData();
+        renderAll();
+        renderManageContent();
+        showToast('자산을 삭제했습니다.');
+      });
+    }
 
-    // 초기 렌더
-    renderAll();
+    function saveAssetItem(data, editId = null) {
+      if (editId) {
+        const asset = appData.assets.find(a => a.id === editId);
+        if (asset) {
+          asset.categoryId = data.categoryId;
+          asset.name = data.name;
+          asset.balance = data.balance;
+          asset.memo = data.memo;
+        }
+        showToast('자산 정보를 수정했습니다.');
+      } else {
+        appData.assets.push({ id: uid('as'), ...data });
+        showToast('새 자산을 추가했습니다.');
+      }
+      saveData();
+      renderAll();
+      if (document.getElementById('manageModal').classList.contains('active')) {
+        renderManageContent();
+      }
+    }
+
+    // --- [SUB-06-3] 주간·월간·연간 합계 계산 ---
+    function getTotalAssets() {
+      return appData.assets.reduce((sum, a) => sum + (Number(a.balance) || 0), 0);
+    }
+
+    function getPeriodRange(mode, anchor) {
+      const d = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
+      if (mode === 'week') {
+        const day = d.getDay();
+        const diffToMon = (day === 0 ? -6 : 1 - day);
+        const start = new Date(d);
+        start.setDate(d.getDate() + diffToMon);
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+        const label = `${start.getFullYear()}.${start.getMonth() + 1}.${start.getDate()} ~ ${end.getMonth() + 1}.${end.getDate()}`;
+        return { start: formatDateYMD(start), end: formatDateYMD(end), label };
+      }
+      if (mode === 'year') {
+        const y = d.getFullYear();
+        return { start: `${y}-01-01`, end: `${y}-12-31`, label: `${y}년` };
+      }
+      const y = d.getFullYear();
+      const m = d.getMonth();
+      const start = new Date(y, m, 1);
+      const end = new Date(y, m + 1, 0);
+      return { start: formatDateYMD(start), end: formatDateYMD(end), label: `${y}년 ${m + 1}월` };
+    }
+
+    function shiftAnchorDate(mode, dir) {
+      const d = new Date(uiState.anchorDate);
+      if (mode === 'week') d.setDate(d.getDate() + dir * 7);
+      else if (mode === 'year') d.setFullYear(d.getFullYear() + dir);
+      else d.setMonth(d.getMonth() + dir);
+      uiState.anchorDate = d;
+    }
+
+    function getFilteredTransactions() {
+      const { start, end } = getPeriodRange(uiState.periodMode, uiState.anchorDate);
+      const q = uiState.searchQuery.trim().toLowerCase();
+      return appData.transactions.filter(tx => {
+        if (tx.date < start || tx.date > end) return false;
+        if (uiState.filterType !== 'all' && tx.type !== uiState.filterType) return false;
+        if (uiState.filterCategory !== 'all' && tx.categoryId !== uiState.filterCategory) return false;
+        if (q) {
+          const catName = findCategoryName(tx.type, tx.categoryId).toLowerCase();
+          const assetName = findAssetName(tx.assetId).toLowerCase();
+          const memo = (tx.memo || '').toLowerCase();
+          if (!catName.includes(q) && !assetName.includes(q) && !memo.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    }
+
+    /* === [SEC-07] 화면 그리기 및 SVG 차트 ===
+     * 요약: 가계부, 통계(크기가 고정된 SVG 바/도넛/가로막대 차트), 자산 탭 화면을 그립니다.
+     * - [SUB-07-1] 가계부 탭 화면
+     * - [SUB-07-2] 통계 탭과 차트
+     * - [SUB-07-3] 자산 탭 화면
+     */
+
+    function renderAll() {
+      const totalStr = formatKRW(getTotalAssets());
+      document.getElementById('sidebarTotalAssets').textContent = totalStr;
+      document.getElementById('mobileTotalAssets').textContent = totalStr;
+      renderLedgerTab();
+      renderStatsTab();
+      renderAssetsTab();
+    }
+
+    // --- [SUB-07-1] 가계부 탭 화면 ---
+    function renderLedgerTab() {
+      const el = document.getElementById('tab-ledger');
+      const { start, end, label } = getPeriodRange(uiState.periodMode, uiState.anchorDate);
+
+      let periodIn = 0, periodOut = 0;
+      appData.transactions.forEach(tx => {
+        if (tx.date >= start && tx.date <= end) {
+          if (tx.type === 'income') periodIn += tx.amount;
+          else periodOut += tx.amount;
+        }
+      });
+      const periodNet = periodIn - periodOut;
+
+      const filtered = getFilteredTransactions();
+      const groups = {};
+      filtered.forEach(tx => {
+        if (!groups[tx.date]) groups[tx.date] = [];
+        groups[tx.date].push(tx);
+      });
+      const sortedDates = Object.keys(groups).sort((a, b) => (a < b ? 1 : -1));
+
+      const catOptions = [
+        `<option value="all">전체 카테고리</option>`,
+        ...appData.incomeCategories.map(c => `<option value="${esc(c.id)}" ${uiState.filterCategory === c.id ? 'selected' : ''}>[수입] ${esc(c.name)}</option>`),
+        ...appData.expenseCategories.map(c => `<option value="${esc(c.id)}" ${uiState.filterCategory === c.id ? 'selected' : ''}>[지출] ${esc(c.name)}</option>`)
+      ].join('');
+
+      const listHTML = sortedDates.length === 0
+        ? `<div class="empty-state">선택한 기간에 해당하는 기록이 없습니다.<br/><strong>∫ 기록하기 +</strong> 버튼으로 추가해 보세요.</div>`
+        : sortedDates.map(date => {
+            const items = groups[date];
+            const dailyNet = items.reduce((s, t) => s + (t.type === 'income' ? t.amount : -t.amount), 0);
+            const rows = items.map(tx => {
+              const catName = findCategoryName(tx.type, tx.categoryId);
+              const assetName = findAssetName(tx.assetId);
+              const signClass = tx.type === 'income' ? 'income-text' : 'expense-text';
+              const amtStr = formatKRW(tx.type === 'income' ? tx.amount : -tx.amount, true);
+              return `
+                <button type="button" class="tx-row" data-edit-tx="${esc(tx.id)}">
+                  <div class="tx-left">
+                    <div class="tx-title-line">
+                      <span class="tx-cat-badge">${esc(catName)}</span>
+                      <span class="tx-asset-name">${esc(assetName)}</span>
+                    </div>
+                    ${tx.memo ? `<div class="tx-memo">${esc(tx.memo)}</div>` : ''}
+                  </div>
+                  <div class="tx-amount tabular ${signClass}">${amtStr}</div>
+                </button>
+              `;
+            }).join('');
+            return `
+              <div class="date-group">
+                <div class="date-group-header">
+                  <span>${date} (${getWeekdayKo(date)})</span>
+                  <span class="tabular ${dailyNet >= 0 ? 'income-text' : 'expense-text'}">${formatKRW(dailyNet, true)}</span>
+                </div>
+                ${rows}
+              </div>
+            `;
+          }).join('');
+
+      el.innerHTML = `
+        <div class="ledger-grid">
+          <div class="ledger-side">
+            <div class="period-bar">
+              <div class="segmented" role="group" aria-label="기간 단위">
+                <button type="button" data-pmode="week" class="${uiState.periodMode === 'week' ? 'active' : ''}">주간</button>
+                <button type="button" data-pmode="month" class="${uiState.periodMode === 'month' ? 'active' : ''}">월간</button>
+                <button type="button" data-pmode="year" class="${uiState.periodMode === 'year' ? 'active' : ''}">연간</button>
+              </div>
+              <div class="period-nav">
+                <button type="button" class="period-nav-btn" id="btnPrevPeriod" aria-label="이전 기간">
+                  <svg class="icon"><use href="#ico-prev"></use></svg>
+                </button>
+                <div class="period-label tabular">${esc(label)}</div>
+                <button type="button" class="period-nav-btn" id="btnNextPeriod" aria-label="다음 기간">
+                  <svg class="icon"><use href="#ico-next"></use></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="dark-card">
+              <div class="summary-net-label">합산 순수익 (Net)</div>
+              <div class="summary-net-value tabular">${formatKRW(periodNet, true)}</div>
+              <div class="summary-grid">
+                <div>
+                  <div class="summary-sub-label">수입 (+)</div>
+                  <div class="summary-sub-val in tabular">${formatKRW(periodIn, true)}</div>
+                </div>
+                <div>
+                  <div class="summary-sub-label">지출 (-)</div>
+                  <div class="summary-sub-val out tabular">-${Math.abs(periodOut).toLocaleString('ko-KR')}원</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card filter-card">
+              <div class="filter-pills">
+                <button type="button" class="pill-btn ${uiState.filterType === 'all' ? 'active' : ''}" data-ftype="all">전체</button>
+                <button type="button" class="pill-btn ${uiState.filterType === 'income' ? 'active' : ''}" data-ftype="income">수입만</button>
+                <button type="button" class="pill-btn ${uiState.filterType === 'expense' ? 'active' : ''}" data-ftype="expense">지출만</button>
+              </div>
+              <div class="filter-inputs">
+                <input type="search" id="ledgerSearch" class="input" placeholder="검색 (메모·자산)" value="${esc(uiState.searchQuery)}" />
+                <select id="ledgerCatFilter" class="select">${catOptions}</select>
+              </div>
+            </div>
+          </div>
+
+          <div class="ledger-list-col">${listHTML}</div>
+        </div>
+      `;
+
+      el.querySelectorAll('[data-pmode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.periodMode = btn.dataset.pmode;
+          renderLedgerTab();
+        });
+      });
+      document.getElementById('btnPrevPeriod').addEventListener('click', () => {
+        shiftAnchorDate(uiState.periodMode, -1);
+        renderLedgerTab();
+      });
+      document.getElementById('btnNextPeriod').addEventListener('click', () => {
+        shiftAnchorDate(uiState.periodMode, 1);
+        renderLedgerTab();
+      });
+      el.querySelectorAll('[data-ftype]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.filterType = btn.dataset.ftype;
+          renderLedgerTab();
+        });
+      });
+      document.getElementById('ledgerSearch').addEventListener('input', (e) => {
+        uiState.searchQuery = e.target.value;
+        const caret = e.target.selectionStart;
+        renderLedgerTab();
+        const nextInput = document.getElementById('ledgerSearch');
+        if (nextInput) {
+          nextInput.focus();
+          nextInput.setSelectionRange(caret, caret);
+        }
+      });
+      document.getElementById('ledgerCatFilter').addEventListener('change', (e) => {
+        uiState.filterCategory = e.target.value;
+        renderLedgerTab();
+      });
+      el.querySelectorAll('[data-edit-tx]').forEach(btn => {
+        btn.addEventListener('click', () => openRecordModal(btn.dataset.editTx));
+      });
+    }
+
+    // --- [SUB-07-2] 통계 탭과 차트 ---
+    function renderStatsTab() {
+      const el = document.getElementById('tab-stats');
+      const isWeek = uiState.statsMode === 'week';
+
+      const buckets = [];
+      const now = new Date();
+      for (let i = 5; i >= 0; i--) {
+        if (isWeek) {
+          const ref = new Date(now);
+          ref.setDate(ref.getDate() - i * 7);
+          const { start, end } = getPeriodRange('week', ref);
+          buckets.push({ label: `${start.slice(5, 7)}/${start.slice(8, 10)}`, start, end, income: 0, expense: 0 });
+        } else {
+          const ref = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const { start, end } = getPeriodRange('month', ref);
+          buckets.push({ label: `${ref.getMonth() + 1}월`, start, end, income: 0, expense: 0 });
+        }
+      }
+
+      appData.transactions.forEach(tx => {
+        buckets.forEach(b => {
+          if (tx.date >= b.start && tx.date <= b.end) {
+            if (tx.type === 'income') b.income += tx.amount;
+            else b.expense += tx.amount;
+          }
+        });
+      });
+
+      const maxVal = Math.max(1, ...buckets.map(b => Math.max(b.income, b.expense)));
+      const chartW = 480, chartH = 190, baseLine = 152, topPad = 18;
+      const usableH = baseLine - topPad;
+      const groupW = chartW / 6;
+
+      const barSvgContent = buckets.map((b, i) => {
+        const cx = i * groupW + groupW / 2;
+        const inH = Math.round((b.income / maxVal) * usableH);
+        const exH = Math.round((b.expense / maxVal) * usableH);
+        return `
+          <rect x="${cx - 16}" y="${baseLine - inH}" width="14" height="${Math.max(inH, b.income > 0 ? 3 : 0)}" rx="3" fill="#16A34A"></rect>
+          <rect x="${cx + 2}" y="${baseLine - exH}" width="14" height="${Math.max(exH, b.expense > 0 ? 3 : 0)}" rx="3" fill="#DC2626"></rect>
+          <text x="${cx}" y="${baseLine + 18}" text-anchor="middle" font-size="11" fill="#6B7280" font-weight="600">${esc(b.label)}</text>
+        `;
+      }).join('');
+
+      const expTotals = {};
+      let expSum = 0;
+      const rangeStart = buckets[0].start;
+      const rangeEnd = buckets[buckets.length - 1].end;
+      appData.transactions.forEach(tx => {
+        if (tx.type === 'expense' && tx.date >= rangeStart && tx.date <= rangeEnd) {
+          expTotals[tx.categoryId] = (expTotals[tx.categoryId] || 0) + tx.amount;
+          expSum += tx.amount;
+        }
+      });
+
+      const donutPalette = ['#DC2626', '#111315', '#4B5563', '#6B7280', '#9CA3AF', '#D1D5DB'];
+      const expEntries = Object.entries(expTotals)
+        .map(([id, val]) => ({ name: findCategoryName('expense', id), value: val }))
+        .sort((a, b) => b.value - a.value);
+
+      const radius = 56;
+      const circumference = 2 * Math.PI * radius;
+      let dashOffset = 0;
+      const donutSegments = expSum > 0
+        ? expEntries.map((item, idx) => {
+            const frac = item.value / expSum;
+            const segLen = frac * circumference;
+            const color = donutPalette[idx % donutPalette.length];
+            const seg = `<circle cx="80" cy="80" r="${radius}" fill="none" stroke="${color}" stroke-width="22"
+                          stroke-dasharray="${segLen} ${circumference - segLen}"
+                          stroke-dashoffset="${-dashOffset}" transform="rotate(-90 80 80)" />`;
+            dashOffset += segLen;
+            return seg;
+          }).join('')
+        : `<circle cx="80" cy="80" r="${radius}" fill="none" stroke="#E5E7EB" stroke-width="22" />`;
+
+      const expLegendHTML = expEntries.length === 0
+        ? `<div class="muted-text" style="font-size:13px; text-align:center;">표시할 지출 내역이 없습니다.</div>`
+        : expEntries.map((item, idx) => {
+            const pct = expSum > 0 ? ((item.value / expSum) * 100).toFixed(1) : '0.0';
+            const color = donutPalette[idx % donutPalette.length];
+            return `
+              <div class="legend-row">
+                <div class="legend-left">
+                  <span class="legend-dot" style="background:${color};"></span>
+                  <span style="font-weight:600;">${esc(item.name)}</span>
+                </div>
+                <div class="tabular">
+                  <strong style="margin-right:6px;">${pct}%</strong>
+                  <span class="muted-text">${formatKRW(item.value)}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      const assetCatSums = appData.assetCategories.map(cat => {
+        const total = appData.assets
+          .filter(a => a.categoryId === cat.id)
+          .reduce((s, a) => s + (Number(a.balance) || 0), 0);
+        return { name: cat.name, total, abs: Math.abs(total) };
+      });
+      const absAssetTotal = assetCatSums.reduce((s, c) => s + c.abs, 0) || 1;
+      const assetPalette = ['#111315', '#4B5563', '#9CA3AF', '#D1D5DB'];
+
+      const assetBarHTML = assetCatSums.map((cat, idx) => {
+        const pct = ((cat.abs / absAssetTotal) * 100).toFixed(1);
+        const barColor = cat.total < 0 ? '#DC2626' : assetPalette[idx % assetPalette.length];
+        return `
+          <div style="margin-bottom:12px;">
+            <div class="legend-row">
+              <span style="font-weight:700;">${esc(cat.name)}</span>
+              <span class="tabular">
+                <strong style="margin-right:6px;">${pct}%</strong>
+                <span class="${cat.total < 0 ? 'expense-text' : 'muted-text'}">${formatKRW(cat.total)}</span>
+              </span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct}%; background:${barColor};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      el.innerHTML = `
+        <div class="stats-grid">
+          <div class="card">
+            <div class="card-header-row">
+              <h3 class="card-title">수입 vs 지출 추이</h3>
+              <div class="segmented two-col" style="width:128px;">
+                <button type="button" data-smode="month" class="${!isWeek ? 'active' : ''}" style="min-height:32px; font-size:12px;">6개월</button>
+                <button type="button" data-smode="week" class="${isWeek ? 'active' : ''}" style="min-height:32px; font-size:12px;">6주</button>
+              </div>
+            </div>
+            <div class="chart-box">
+              <svg viewBox="0 0 ${chartW} ${chartH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="최근 6기간 수입 지출 비교 차트">
+                <line x1="12" y1="${baseLine}" x2="${chartW - 12}" y2="${baseLine}" stroke="#E5E7EB" stroke-width="1"></line>
+                ${barSvgContent}
+              </svg>
+            </div>
+            <div style="display:flex; justify-content:center; gap:16px; margin-top:6px; font-size:12px; color:var(--text-muted);">
+              <span style="display:inline-flex; align-items:center; gap:5px;"><i style="width:8px; height:8px; border-radius:2px; background:#16A34A; display:inline-block;"></i>수입</span>
+              <span style="display:inline-flex; align-items:center; gap:5px;"><i style="width:8px; height:8px; border-radius:2px; background:#DC2626; display:inline-block;"></i>지출</span>
+            </div>
+          </div>
+
+          <div class="stats-sub-grid">
+            <div class="card">
+              <div class="card-header-row">
+                <h3 class="card-title">지출 카테고리 비율</h3>
+                <span class="section-label tabular">합계 ${formatKRW(expSum)}</span>
+              </div>
+              <div class="donut-wrap">
+                <svg viewBox="0 0 160 160" role="img" aria-label="지출 카테고리 비율 도넛 차트">
+                  ${donutSegments}
+                  <text x="80" y="76" text-anchor="middle" font-size="11" fill="#6B7280">총 지출</text>
+                  <text x="80" y="95" text-anchor="middle" font-size="14" font-weight="800" fill="#111315">${formatCompactKRW(expSum)}</text>
+                </svg>
+              </div>
+              <div class="legend-list">${expLegendHTML}</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3 class="card-title">자산 카테고리별 비중</h3>
+                <span class="section-label tabular">순자산 ${formatKRW(getTotalAssets())}</span>
+              </div>
+              <div style="margin-top:8px;">${assetBarHTML}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      el.querySelectorAll('[data-smode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.statsMode = btn.dataset.smode;
+          renderStatsTab();
+        });
+      });
+    }
+
+    // --- [SUB-07-3] 자산 탭 화면 ---
+    function renderAssetsTab() {
+      const el = document.getElementById('tab-assets');
+      const totalAssets = getTotalAssets();
+      const positiveSum = appData.assets.filter(a => a.balance > 0).reduce((s, a) => s + a.balance, 0);
+      const debtSum = appData.assets.filter(a => a.balance < 0).reduce((s, a) => s + a.balance, 0);
+
+      const groupsHTML = appData.assetCategories.map(cat => {
+        const items = appData.assets.filter(a => a.categoryId === cat.id);
+        const catTotal = items.reduce((s, a) => s + (Number(a.balance) || 0), 0);
+        const itemsHTML = items.length === 0
+          ? `<div style="padding:14px 16px; font-size:13px; color:var(--text-muted);">등록된 자산 항목이 없습니다.</div>`
+          : items.map(a => `
+              <div class="asset-item">
+                <div class="asset-item-top">
+                  <div style="min-width:0;">
+                    <div class="asset-name">${esc(a.name)}</div>
+                    ${a.memo ? `<div class="asset-memo">${esc(a.memo)}</div>` : ''}
+                  </div>
+                  <div class="asset-balance tabular ${a.balance < 0 ? 'expense-text' : ''}">${formatKRW(a.balance)}</div>
+                </div>
+                <div class="asset-actions">
+                  <button type="button" class="mini-btn" data-edit-asset="${esc(a.id)}">잔액 조정 / 수정</button>
+                  <button type="button" class="mini-btn danger" data-del-asset="${esc(a.id)}">삭제</button>
+                </div>
+              </div>
+            `).join('');
+
+        return `
+          <div class="asset-group-card">
+            <div class="asset-group-header">
+              <span class="asset-group-title">[${esc(cat.name)}]</span>
+              <span class="asset-group-total tabular ${catTotal < 0 ? 'expense-text' : ''}">${formatKRW(catTotal)}</span>
+            </div>
+            ${itemsHTML}
+          </div>
+        `;
+      }).join('');
+
+      el.innerHTML = `
+        <div class="assets-wrap">
+          <div class="dark-card">
+            <div class="summary-net-label">총자산 (모든 계좌·부채 통합)</div>
+            <div class="summary-net-value tabular">${formatKRW(totalAssets)}</div>
+            <div class="summary-grid">
+              <div>
+                <div class="summary-sub-label">플러스 자산</div>
+                <div class="summary-sub-val in tabular">${formatKRW(positiveSum)}</div>
+              </div>
+              <div>
+                <div class="summary-sub-label">부채 / 카드</div>
+                <div class="summary-sub-val out tabular">${formatKRW(debtSum)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-dark" id="btnAddAssetQuick" style="flex:1; min-width:160px;">+ 자산 항목 추가</button>
+            <button type="button" class="btn btn-ghost" id="btnManageAssetsFromTab">순서 / 카테고리 관리</button>
+          </div>
+
+          <div class="assets-grid">${groupsHTML}</div>
+        </div>
+      `;
+
+      document.getElementById('btnAddAssetQuick').addEventListener('click', () => openAssetEditModal(null));
+      document.getElementById('btnManageAssetsFromTab').addEventListener('click', () => {
+        uiState.manageTab = 'assets';
+        openManageModal();
+      });
+      el.querySelectorAll('[data-edit-asset]').forEach(btn => {
+        btn.addEventListener('click', () => openAssetEditModal(btn.dataset.editAsset));
+      });
+      el.querySelectorAll('[data-del-asset]').forEach(btn => {
+        btn.addEventListener('click', () => deleteAssetItem(btn.dataset.delAsset));
+      });
+    }
+
+    /* === [SEC-08] 버튼 동작 및 시작 설정 ===
+     * 요약: 사이드바/모바일 탭 전환, 모든 모달 열기/닫기, 키패드, 파일 입출력 이벤트를 연결하고 앱을 실행합니다.
+     * - [SUB-08-1] 팝업·입력창 연결
+     * - [SUB-08-2] 앱 첫 실행
+     */
+
+    // --- [SUB-08-1] 팝업·입력창 연결 ---
+    function switchTab(tabName) {
+      uiState.activeTab = tabName;
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      document.getElementById('tab-ledger').classList.toggle('hidden', tabName !== 'ledger');
+      document.getElementById('tab-stats').classList.toggle('hidden', tabName !== 'stats');
+      document.getElementById('tab-assets').classList.toggle('hidden', tabName !== 'assets');
+      renderAll();
+    }
+
+    function openRecordModal(editId = null) {
+      const draft = uiState.recordDraft;
+      if (editId) {
+        const tx = appData.transactions.find(t => t.id === editId);
+        if (!tx) return;
+        draft.editId = tx.id;
+        draft.type = tx.type;
+        draft.date = tx.date;
+        draft.amountStr = String(tx.amount);
+        draft.categoryId = tx.categoryId;
+        draft.assetId = tx.assetId;
+        draft.memo = tx.memo || '';
+        document.getElementById('recordModalTitle').textContent = '기록 수정';
+        document.getElementById('btnDeleteRecord').classList.remove('hidden');
+      } else {
+        draft.editId = null;
+        draft.type = 'expense';
+        draft.date = formatDateYMD(new Date());
+        draft.amountStr = '0';
+        draft.categoryId = appData.expenseCategories[0]?.id || '';
+        draft.assetId = appData.assets[0]?.id || '';
+        draft.memo = '';
+        document.getElementById('recordModalTitle').textContent = '빠른 기록 ∫ +';
+        document.getElementById('btnDeleteRecord').classList.add('hidden');
+      }
+      syncRecordModalUI();
+      document.getElementById('recordModal').classList.add('active');
+    }
+
+    function closeRecordModal() {
+      document.getElementById('recordModal').classList.remove('active');
+    }
+
+    function syncRecordModalUI() {
+      const draft = uiState.recordDraft;
+      const isIn = draft.type === 'income';
+      document.getElementById('recTypeIncome').className = 'type-btn' + (isIn ? ' active-income' : '');
+      document.getElementById('recTypeExpense').className = 'type-btn' + (!isIn ? ' active-expense' : '');
+      document.getElementById('recDate').value = draft.date;
+      document.getElementById('recMemo').value = draft.memo;
+
+      const amtNum = parseInt(draft.amountStr, 10) || 0;
+      const disp = document.getElementById('recAmountDisplay');
+      disp.textContent = formatKRW(amtNum);
+      disp.className = 'amount-display-val tabular ' + (isIn ? 'income-text' : 'expense-text');
+
+      const cats = isIn ? appData.incomeCategories : appData.expenseCategories;
+      if (!cats.some(c => c.id === draft.categoryId)) {
+        draft.categoryId = cats[0]?.id || '';
+      }
+      const catGrid = document.getElementById('recCategoryGrid');
+      catGrid.innerHTML = cats.map(c =>
+        `<button type="button" class="choice-pill ${draft.categoryId === c.id ? 'selected' : ''}" data-pick-cat="${esc(c.id)}">${esc(c.name)}</button>`
+      ).join('');
+      catGrid.querySelectorAll('[data-pick-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          draft.categoryId = btn.dataset.pickCat;
+          syncRecordModalUI();
+        });
+      });
+
+      if (!appData.assets.some(a => a.id === draft.assetId)) {
+        draft.assetId = appData.assets[0]?.id || '';
+      }
+      const assetGrid = document.getElementById('recAssetGrid');
+      assetGrid.innerHTML = appData.assets.map(a =>
+        `<button type="button" class="choice-pill ${draft.assetId === a.id ? 'selected' : ''}" data-pick-asset="${esc(a.id)}">${esc(a.name)}</button>`
+      ).join('');
+      assetGrid.querySelectorAll('[data-pick-asset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          draft.assetId = btn.dataset.pickAsset;
+          syncRecordModalUI();
+        });
+      });
+    }
+
+    function openManageModal() {
+      document.getElementById('manageModal').classList.add('active');
+      renderManageContent();
+    }
+
+    function closeManageModal() {
+      document.getElementById('manageModal').classList.remove('active');
+    }
+
+    function renderManageContent() {
+      document.querySelectorAll('#manageTabs .manage-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mtab === uiState.manageTab);
+      });
+
+      const container = document.getElementById('manageContent');
+      const mtab = uiState.manageTab;
+
+      if (mtab === 'expenseCat' || mtab === 'incomeCat' || mtab === 'assetCat') {
+        const listKey = mtab === 'incomeCat' ? 'incomeCategories' : mtab === 'expenseCat' ? 'expenseCategories' : 'assetCategories';
+        const items = appData[listKey];
+        const rows = items.map((item, idx) => `
+          <div class="manage-item">
+            <div class="manage-item-info">
+              <div class="manage-item-name">${esc(item.name)}</div>
+            </div>
+            <div class="manage-item-btns">
+              <button type="button" class="order-btn" data-mv-up="${idx}" ${idx === 0 ? 'disabled' : ''}>▲</button>
+              <button type="button" class="order-btn" data-mv-dn="${idx}" ${idx === items.length - 1 ? 'disabled' : ''}>▼</button>
+              <button type="button" class="mini-btn danger" data-del-cat="${esc(item.id)}" style="min-height:34px; padding:0 9px;">삭제</button>
+            </div>
+          </div>
+        `).join('');
+
+        container.innerHTML = `
+          <div style="display:flex; gap:6px; margin-bottom:12px;">
+            <input type="text" id="newCatNameInput" class="input" placeholder="새 항목 이름 입력" maxlength="20" />
+            <button type="button" class="btn btn-dark" id="btnAddNewCat" style="min-height:44px;">추가</button>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">${rows}</div>
+        `;
+
+        document.getElementById('btnAddNewCat').addEventListener('click', () => {
+          addCategory(listKey, document.getElementById('newCatNameInput').value);
+        });
+        container.querySelectorAll('[data-mv-up]').forEach(btn => {
+          btn.addEventListener('click', () => moveItemOrder(listKey, Number(btn.dataset.mvUp), -1));
+        });
+        container.querySelectorAll('[data-mv-dn]').forEach(btn => {
+          btn.addEventListener('click', () => moveItemOrder(listKey, Number(btn.dataset.mvDn), 1));
+        });
+        container.querySelectorAll('[data-del-cat]').forEach(btn => {
+          btn.addEventListener('click', () => deleteCategory(listKey, btn.dataset.delCat));
+        });
+        return;
+      }
+
+      if (mtab === 'assets') {
+        const items = appData.assets;
+        const rows = items.map((a, idx) => {
+          const catName = appData.assetCategories.find(c => c.id === a.categoryId)?.name || '기타';
+          return `
+            <div class="manage-item">
+              <div class="manage-item-info">
+                <div class="manage-item-name">${esc(a.name)}</div>
+                <div class="manage-item-sub tabular">[${esc(catName)}] ${formatKRW(a.balance)}</div>
+              </div>
+              <div class="manage-item-btns">
+                <button type="button" class="order-btn" data-as-up="${idx}" ${idx === 0 ? 'disabled' : ''}>▲</button>
+                <button type="button" class="order-btn" data-as-dn="${idx}" ${idx === items.length - 1 ? 'disabled' : ''}>▼</button>
+                <button type="button" class="mini-btn" data-as-edit="${esc(a.id)}" style="min-height:34px; padding:0 9px;">수정</button>
+                <button type="button" class="mini-btn danger" data-as-del="${esc(a.id)}" style="min-height:34px; padding:0 9px;">삭제</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <button type="button" class="btn btn-dark btn-block" id="btnAddAssetInManage" style="min-height:44px; margin-bottom:12px;">+ 새 자산 항목 추가</button>
+          <div style="display:flex; flex-direction:column; gap:6px;">${rows}</div>
+        `;
+
+        document.getElementById('btnAddAssetInManage').addEventListener('click', () => openAssetEditModal(null));
+        container.querySelectorAll('[data-as-up]').forEach(btn => {
+          btn.addEventListener('click', () => moveItemOrder('assets', Number(btn.dataset.asUp), -1));
+        });
+        container.querySelectorAll('[data-as-dn]').forEach(btn => {
+          btn.addEventListener('click', () => moveItemOrder('assets', Number(btn.dataset.asDn), 1));
+        });
+        container.querySelectorAll('[data-as-edit]').forEach(btn => {
+          btn.addEventListener('click', () => openAssetEditModal(btn.dataset.asEdit));
+        });
+        container.querySelectorAll('[data-as-del]').forEach(btn => {
+          btn.addEventListener('click', () => deleteAssetItem(btn.dataset.asDel));
+        });
+        return;
+      }
+
+      container.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card" style="padding:14px;">
+            <h3 class="card-title" style="margin-bottom:6px;">JSON 데이터 백업 및 복원</h3>
+            <p class="muted-text" style="font-size:13px; margin:0 0 12px;">
+              모든 데이터는 브라우저 localStorage에 자동 저장됩니다. 기기 변경이나 보관을 위해 JSON 파일로 백업할 수 있습니다.
+            </p>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button type="button" class="btn btn-dark btn-block" id="btnExportJSON">데이터 내보내기 (JSON 다운로드)</button>
+              <button type="button" class="btn btn-ghost btn-block" id="btnTriggerImportJSON">데이터 불러오기 (JSON 선택)</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:14px;">
+            <h3 class="card-title" style="margin-bottom:6px;">샘플 데이터 초기화</h3>
+            <p class="muted-text" style="font-size:13px; margin:0 0 12px;">
+              테스트용 기본 예시 데이터(급여, 식비, 교통비, 주거래 은행 등)로 앱을 되돌립니다.
+            </p>
+            <button type="button" class="btn btn-danger btn-block" id="btnResetSample">기본 샘플 데이터로 초기화</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnExportJSON').addEventListener('click', exportBackupJSON);
+      document.getElementById('btnTriggerImportJSON').addEventListener('click', () => {
+        const inp = document.getElementById('importFileInput');
+        inp.value = '';
+        inp.click();
+      });
+      document.getElementById('btnResetSample').addEventListener('click', () => {
+        openConfirm(
+          '샘플 데이터 초기화',
+          '기존 데이터가 모두 삭제되고 기본 예시 데이터로 대체됩니다. 계속하시겠습니까?',
+          '초기화',
+          () => {
+            appData = createSampleData();
+            saveData();
+            renderAll();
+            showToast('기본 샘플 데이터로 초기화했습니다.');
+          }
+        );
+      });
+    }
+
+    function openAssetEditModal(assetId = null) {
+      uiState.assetEditId = assetId;
+      const select = document.getElementById('assetCatSelect');
+      select.innerHTML = appData.assetCategories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+
+      if (assetId) {
+        const asset = appData.assets.find(a => a.id === assetId);
+        if (!asset) return;
+        document.getElementById('assetEditModalTitle').textContent = '자산 수정 / 잔액 조정';
+        select.value = asset.categoryId;
+        document.getElementById('assetNameInput').value = asset.name;
+        document.getElementById('assetBalanceInput').value = String(asset.balance);
+        document.getElementById('assetMemoInput').value = asset.memo || '';
+      } else {
+        document.getElementById('assetEditModalTitle').textContent = '자산 항목 추가';
+        select.value = appData.assetCategories[0]?.id || '';
+        document.getElementById('assetNameInput').value = '';
+        document.getElementById('assetBalanceInput').value = '0';
+        document.getElementById('assetMemoInput').value = '';
+      }
+      document.getElementById('assetEditModal').classList.add('active');
+    }
+
+    function closeAssetEditModal() {
+      document.getElementById('assetEditModal').classList.remove('active');
+    }
+
+    function bindStaticEvents() {
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btnOpenRecordSide').addEventListener('click', () => openRecordModal(null));
+      document.getElementById('btnOpenRecordFab').addEventListener('click', () => openRecordModal(null));
+      document.getElementById('btnOpenManageSide').addEventListener('click', openManageModal);
+      document.getElementById('btnOpenManageMobile').addEventListener('click', openManageModal);
+
+      document.getElementById('btnCloseRecordModal').addEventListener('click', closeRecordModal);
+      document.getElementById('recordModal').addEventListener('click', (e) => {
+        if (e.target.id === 'recordModal') closeRecordModal();
+      });
+      document.getElementById('recTypeIncome').addEventListener('click', () => {
+        uiState.recordDraft.type = 'income';
+        syncRecordModalUI();
+      });
+      document.getElementById('recTypeExpense').addEventListener('click', () => {
+        uiState.recordDraft.type = 'expense';
+        syncRecordModalUI();
+      });
+      document.getElementById('recDate').addEventListener('change', (e) => {
+        uiState.recordDraft.date = e.target.value;
+      });
+      document.getElementById('recMemo').addEventListener('input', (e) => {
+        uiState.recordDraft.memo = e.target.value;
+      });
+
+      document.querySelectorAll('[data-chip]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.chip;
+          const draft = uiState.recordDraft;
+          if (val === 'clear') {
+            draft.amountStr = '0';
+          } else if (val === '000') {
+            if (draft.amountStr !== '0' && draft.amountStr.length < 10) draft.amountStr += '000';
+          } else {
+            const add = parseInt(val.replace('+', ''), 10) || 0;
+            const cur = parseInt(draft.amountStr, 10) || 0;
+            draft.amountStr = String(Math.min(cur + add, 9999999999));
+          }
+          syncRecordModalUI();
+        });
+      });
+
+      document.querySelectorAll('[data-key]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.key;
+          const draft = uiState.recordDraft;
+          if (key === 'back') {
+            draft.amountStr = draft.amountStr.length > 1 ? draft.amountStr.slice(0, -1) : '0';
+          } else if (key === '000') {
+            if (draft.amountStr !== '0' && draft.amountStr.length < 10) draft.amountStr += '000';
+          } else {
+            if (draft.amountStr === '0') draft.amountStr = key;
+            else if (draft.amountStr.length < 12) draft.amountStr += key;
+          }
+          syncRecordModalUI();
+        });
+      });
+
+      document.getElementById('btnSaveRecord').addEventListener('click', () => {
+        const draft = uiState.recordDraft;
+        const amount = parseInt(draft.amountStr, 10) || 0;
+        if (amount <= 0) {
+          showToast('금액을 0원보다 크게 입력해 주세요.');
+          return;
+        }
+        if (!draft.date) {
+          showToast('날짜를 선택해 주세요.');
+          return;
+        }
+        saveTransaction({
+          type: draft.type,
+          date: draft.date,
+          amount,
+          categoryId: draft.categoryId,
+          assetId: draft.assetId,
+          memo: draft.memo.trim()
+        }, draft.editId);
+        closeRecordModal();
+      });
+
+      document.getElementById('btnDeleteRecord').addEventListener('click', () => {
+        const editId = uiState.recordDraft.editId;
+        if (!editId) return;
+        openConfirm('기록 삭제', '이 기록을 삭제하면 연결된 자산 잔액이 자동으로 되돌려집니다. 삭제할까요?', '삭제', () => {
+          deleteTransaction(editId);
+          closeRecordModal();
+        });
+      });
+
+      document.getElementById('btnCloseManageModal').addEventListener('click', closeManageModal);
+      document.getElementById('manageModal').addEventListener('click', (e) => {
+        if (e.target.id === 'manageModal') closeManageModal();
+      });
+      document.querySelectorAll('#manageTabs .manage-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.manageTab = btn.dataset.mtab;
+          renderManageContent();
+        });
+      });
+
+      document.getElementById('btnCloseAssetEditModal').addEventListener('click', closeAssetEditModal);
+      document.getElementById('btnCancelAssetEdit').addEventListener('click', closeAssetEditModal);
+      document.getElementById('assetEditModal').addEventListener('click', (e) => {
+        if (e.target.id === 'assetEditModal') closeAssetEditModal();
+      });
+      document.getElementById('btnSaveAssetEdit').addEventListener('click', () => {
+        const name = document.getElementById('assetNameInput').value.trim();
+        const categoryId = document.getElementById('assetCatSelect').value;
+        const balance = Math.round(Number(document.getElementById('assetBalanceInput').value) || 0);
+        const memo = document.getElementById('assetMemoInput').value.trim();
+        if (!name) {
+          showToast('자산 이름을 입력해 주세요.');
+          return;
+        }
+        saveAssetItem({ categoryId, name, balance, memo }, uiState.assetEditId);
+        closeAssetEditModal();
+      });
+
+      document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        const cb = uiState.confirmCallback;
+        closeConfirm();
+        if (typeof cb === 'function') cb();
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) handleImportFile(file);
+      });
+    }
+
+    // --- [SUB-08-2] 앱 첫 실행 ---
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      bindStaticEvents();
+      renderAll();
+    });
   </script>
 </body>
 </html>
