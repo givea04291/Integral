@@ -652,6 +652,19 @@
       font-size: 12px;
       color: var(--text-muted);
     }
+	
+	.scope-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-dark);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
 
     .text-toggle-btn {
       font-size: 12px;
@@ -697,6 +710,158 @@
 
     .date-add-btn:active {
       background: var(--border);
+    }
+
+	/* --- 캘린더 뷰 (월간/연간) --- */
+    .cal-mode-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .cal-weekdays span:first-child { color: var(--accent-expense); }
+    .cal-weekdays span:last-child { color: #2563EB; }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .cal-cell {
+      min-height: 62px;
+      padding: 5px 2px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 2px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .cal-cell:hover {
+      background: var(--bg-subtle);
+    }
+
+    .cal-cell.is-empty {
+      background: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .cal-cell.is-today .cal-day-num {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-weight: 800;
+    }
+
+    .cal-cell.selected {
+      border-color: var(--bg-dark);
+      background: var(--bg-subtle);
+    }
+
+    .cal-cell.selected .cal-day-num {
+      background: var(--bg-dark);
+      color: #FFFFFF;
+    }
+
+    .cal-day-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cal-amt {
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .cal-amt.in { color: var(--accent-income); }
+    .cal-amt.out { color: var(--accent-expense); }
+
+    .year-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .year-cal-grid {
+        gap: 6px;
+      }
+      .year-month-card {
+        padding: 10px 8px;
+      }
+      .year-month-row {
+        font-size: 10px;
+      }
+    }
+
+    .year-month-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      padding: 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .year-month-card:hover {
+      border-color: var(--bg-dark);
+      background: #FAFAFA;
+    }
+
+    .year-month-card.is-this-month {
+      border-color: var(--bg-dark);
+    }
+
+    .year-month-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .year-month-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      gap: 4px;
     }
 
     .pill-btn {
@@ -2002,9 +2167,13 @@
       periodMode: 'month',
       anchorDate: new Date(),
       filterType: 'all',
-      filterCategory: 'all',
+      filterAsset: 'all',
       searchQuery: '',
+      searchRenderLimit: 100,
       collapsedDates: [],
+      ledgerView: 'list',          // 'list'(내역) | 'calendar'(캘린더)
+      calendarMode: 'month',       // 'month'(월간) | 'year'(연간)
+      selectedCalDate: formatDateYMD(new Date()),
       manageTab: 'expenseCat',
       statsMode: 'month',
       recordDraft: { editId: null, type: 'expense', date: '', amountStr: '0', categoryId: '', assetId: '', toAssetId: '', memo: '' },
@@ -2191,7 +2360,7 @@
 
               // 3. 필터·검색어·편집 중이던 임시 상태 초기화
               uiState.filterType = 'all';
-              uiState.filterCategory = 'all';
+              uiState.filterAsset = 'all';
               uiState.searchQuery = '';
               uiState.assetEditId = null;
 
@@ -2490,15 +2659,19 @@
     function getFilteredTransactions() {
       const { start, end } = getPeriodRange(uiState.periodMode, uiState.anchorDate);
       const q = uiState.searchQuery.trim().toLowerCase();
+      const isGlobalSearch = q.length > 0;
       return appData.transactions.filter(tx => {
-        if (tx.date < start || tx.date > end) return false;
+        if (!isGlobalSearch && (tx.date < start || tx.date > end)) return false;
         if (uiState.filterType !== 'all' && tx.type !== uiState.filterType) return false;
-        if (uiState.filterCategory !== 'all' && tx.categoryId !== uiState.filterCategory) return false;
+        if (uiState.filterAsset !== 'all') {
+          const matchFrom = tx.assetId === uiState.filterAsset;
+          const matchTo = tx.type === 'transfer' && tx.toAssetId === uiState.filterAsset;
+          if (!matchFrom && !matchTo) return false;
+        }
         if (q) {
-          const catName = findCategoryName(tx.type, tx.categoryId).toLowerCase();
-          const assetName = findAssetName(tx.assetId).toLowerCase();
+          const catName = tx.type === 'transfer' ? '' : findCategoryName(tx.type, tx.categoryId).toLowerCase();
           const memo = (tx.memo || '').toLowerCase();
-          if (!catName.includes(q) && !assetName.includes(q) && !memo.includes(q)) return false;
+          if (!catName.includes(q) && !memo.includes(q)) return false;
         }
         return true;
       }).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
@@ -2520,73 +2693,78 @@
       renderAssetsTab();
     }
 
-    // --- [SUB-07-1] 가계부 탭 화면 ---
-    function renderLedgerTab() {
-      const el = document.getElementById('tab-ledger');
-      const { start, end, label } = getPeriodRange(uiState.periodMode, uiState.anchorDate);
-      const todayYMD = formatDateYMD(new Date());
-      const isCurrentPeriod = todayYMD >= start && todayYMD <= end;
+    // --- [SUB-07-1] 가계부 탭 화면 (내역 | 캘린더) ---
+    function buildTxRowHTML(tx) {
+      const isTransfer = tx.type === 'transfer';
+      const catName = isTransfer ? '이체' : findCategoryName(tx.type, tx.categoryId);
+      const assetName = isTransfer
+        ? `${findAssetName(tx.assetId)} → ${findAssetName(tx.toAssetId)}`
+        : findAssetName(tx.assetId);
+      const signClass = isTransfer ? 'transfer-text' : tx.type === 'income' ? 'income-text' : 'expense-text';
+      const amtStr = isTransfer
+        ? formatKRW(tx.amount)
+        : formatKRW(tx.type === 'income' ? tx.amount : -tx.amount, true);
+      return `
+        <button type="button" class="tx-row" data-edit-tx="${esc(tx.id)}">
+          <div class="tx-left">
+            <div class="tx-title-line">
+              <span class="tx-cat-badge">${esc(catName)}</span>
+              <span class="tx-asset-name">${esc(assetName)}</span>
+            </div>
+            ${tx.memo ? `<div class="tx-memo">${esc(tx.memo)}</div>` : ''}
+          </div>
+          <div class="tx-amount tabular ${signClass}">${amtStr}</div>
+        </button>
+      `;
+    }
 
-      let periodIn = 0, periodOut = 0;
-      appData.transactions.forEach(tx => {
-        if (tx.date >= start && tx.date <= end) {
-          if (tx.type === 'income') periodIn += tx.amount;
-          else if (tx.type === 'expense') periodOut += tx.amount;
-        }
-      });
-      const periodNet = periodIn - periodOut;
+    function updateLedgerListOnly() {
+      const listCol = document.querySelector('#tab-ledger .ledger-list-col');
+      if (!listCol) return;
 
+      const prevMode = uiState.periodMode;
+      uiState.periodMode = 'month';
       const filtered = getFilteredTransactions();
+      uiState.periodMode = prevMode;
+
+      const q = uiState.searchQuery.trim();
+      const isGlobalSearch = q.length > 0;
+      const hasFilter = isGlobalSearch || uiState.filterType !== 'all' || uiState.filterAsset !== 'all';
+
+      const visibleTxs = isGlobalSearch
+        ? filtered.slice(0, uiState.searchRenderLimit)
+        : filtered;
+      const remainCount = filtered.length - visibleTxs.length;
+
       const groups = {};
-      filtered.forEach(tx => {
+      visibleTxs.forEach(tx => {
         if (!groups[tx.date]) groups[tx.date] = [];
         groups[tx.date].push(tx);
       });
       const sortedDates = Object.keys(groups).sort((a, b) => (a < b ? 1 : -1));
-      const allCollapsed = sortedDates.length > 0 && sortedDates.every(d => uiState.collapsedDates.includes(d));
-
-      const catOptions = [
-        `<option value="all">전체 카테고리</option>`,
-        ...appData.incomeCategories.map(c => `<option value="${esc(c.id)}" ${uiState.filterCategory === c.id ? 'selected' : ''}>[수입] ${esc(c.name)}</option>`),
-        ...appData.expenseCategories.map(c => `<option value="${esc(c.id)}" ${uiState.filterCategory === c.id ? 'selected' : ''}>[지출] ${esc(c.name)}</option>`)
-      ].join('');
+      const allCollapsed = !isGlobalSearch && sortedDates.length > 0 && sortedDates.every(d => uiState.collapsedDates.includes(d));
 
       const toolbarHTML = sortedDates.length === 0 ? '' : `
         <div class="ledger-list-toolbar">
-          <span class="tabular">총 ${filtered.length}건 · ${sortedDates.length}일</span>
-          <button type="button" class="text-toggle-btn" id="btnToggleAllDates">${allCollapsed ? '모두 펼치기 ▾' : '모두 접기 ▴'}</button>
+          <span class="tabular">${isGlobalSearch ? `<span class="scope-badge">전체 기간</span>` : ''}총 ${filtered.length}건 · ${sortedDates.length}일</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            ${hasFilter ? `<button type="button" class="text-toggle-btn" id="btnResetFilters">초기화</button>` : ''}
+            <button type="button" class="text-toggle-btn" id="btnToggleAllDates">${allCollapsed ? '모두 펼치기 ▾' : '모두 접기 ▴'}</button>
+          </div>
         </div>
       `;
 
-      const listHTML = sortedDates.length === 0
-        ? `<div class="empty-state">선택한 기간에 해당하는 기록이 없습니다.<br/><strong>∫ 기록하기 +</strong> 버튼으로 추가해 보세요.</div>`
+      const moreBtnHTML = remainCount > 0
+        ? `<button type="button" class="btn btn-ghost btn-block" id="btnLoadMoreSearch" style="margin-top:6px;">외 ${remainCount.toLocaleString('ko-KR')}건 더 보기</button>`
+        : '';
+
+      listCol.innerHTML = sortedDates.length === 0
+        ? `<div class="empty-state">조건에 해당하는 기록이 없습니다.<br/><strong>∫ 기록하기 +</strong> 버튼으로 추가해 보세요.${hasFilter ? `<div style="margin-top:12px;"><button type="button" class="text-toggle-btn" id="btnResetFilters">필터 초기화</button></div>` : ''}</div>`
         : toolbarHTML + sortedDates.map(date => {
             const items = groups[date];
-            const isCollapsed = uiState.collapsedDates.includes(date);
+            const isCollapsed = isGlobalSearch ? false : uiState.collapsedDates.includes(date);
             const dailyNet = items.reduce((s, t) => s + (t.type === 'income' ? t.amount : t.type === 'expense' ? -t.amount : 0), 0);
-            const rows = isCollapsed ? '' : items.map(tx => {
-              const isTransfer = tx.type === 'transfer';
-              const catName = isTransfer ? '이체' : findCategoryName(tx.type, tx.categoryId);
-              const assetName = isTransfer
-                ? `${findAssetName(tx.assetId)} → ${findAssetName(tx.toAssetId)}`
-                : findAssetName(tx.assetId);
-              const signClass = isTransfer ? 'transfer-text' : tx.type === 'income' ? 'income-text' : 'expense-text';
-              const amtStr = isTransfer
-                ? formatKRW(tx.amount)
-                : formatKRW(tx.type === 'income' ? tx.amount : -tx.amount, true);
-              return `
-                <button type="button" class="tx-row" data-edit-tx="${esc(tx.id)}">
-                  <div class="tx-left">
-                    <div class="tx-title-line">
-                      <span class="tx-cat-badge">${esc(catName)}</span>
-                      <span class="tx-asset-name">${esc(assetName)}</span>
-                    </div>
-                    ${tx.memo ? `<div class="tx-memo">${esc(tx.memo)}</div>` : ''}
-                  </div>
-                  <div class="tx-amount tabular ${signClass}">${amtStr}</div>
-                </button>
-              `;
-            }).join('');
+            const rows = isCollapsed ? '' : items.map(buildTxRowHTML).join('');
             return `
               <div class="date-group">
                 <div class="date-group-header" data-toggle-date="${esc(date)}" style="cursor:pointer;">
@@ -2602,23 +2780,233 @@
                 ${rows}
               </div>
             `;
+          }).join('') + moreBtnHTML;
+
+      const resetBtn = document.getElementById('btnResetFilters');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          uiState.searchQuery = '';
+          uiState.filterType = 'all';
+          uiState.filterAsset = 'all';
+          uiState.searchRenderLimit = 100;
+          renderLedgerTab();
+        });
+      }
+
+      const loadMoreBtn = document.getElementById('btnLoadMoreSearch');
+      if (loadMoreBtn) {
+        loadMoreBtn.addEventListener('click', () => {
+          uiState.searchRenderLimit += 100;
+          updateLedgerListOnly();
+        });
+      }
+
+      const toggleAllBtn = document.getElementById('btnToggleAllDates');
+      if (toggleAllBtn) {
+        toggleAllBtn.addEventListener('click', () => {
+          if (allCollapsed) {
+            uiState.collapsedDates = uiState.collapsedDates.filter(d => !sortedDates.includes(d));
+          } else {
+            uiState.collapsedDates = Array.from(new Set([...uiState.collapsedDates, ...sortedDates]));
+          }
+          updateLedgerListOnly();
+        });
+      }
+
+      listCol.querySelectorAll('[data-toggle-date]').forEach(header => {
+        header.addEventListener('click', () => {
+          const d = header.dataset.toggleDate;
+          if (uiState.collapsedDates.includes(d)) {
+            uiState.collapsedDates = uiState.collapsedDates.filter(x => x !== d);
+          } else {
+            uiState.collapsedDates.push(d);
+          }
+          updateLedgerListOnly();
+        });
+      });
+
+      listCol.querySelectorAll('[data-add-date]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openRecordModal(null, btn.dataset.addDate);
+        });
+      });
+
+      listCol.querySelectorAll('[data-edit-tx]').forEach(btn => {
+        btn.addEventListener('click', () => openRecordModal(btn.dataset.editTx));
+      });
+    }
+
+    function renderLedgerTab() {
+      const el = document.getElementById('tab-ledger');
+      const isCalendar = uiState.ledgerView === 'calendar';
+      const activePeriodMode = (isCalendar && uiState.calendarMode === 'year') ? 'year' : 'month';
+      const { start, end, label } = getPeriodRange(activePeriodMode, uiState.anchorDate);
+      const todayYMD = formatDateYMD(new Date());
+      const isCurrentPeriod = todayYMD >= start && todayYMD <= end;
+
+      let periodIn = 0, periodOut = 0;
+      appData.transactions.forEach(tx => {
+        if (tx.date >= start && tx.date <= end) {
+          if (tx.type === 'income') periodIn += tx.amount;
+          else if (tx.type === 'expense') periodOut += tx.amount;
+        }
+      });
+      const periodNet = periodIn - periodOut;
+
+      let rightColHTML = '';
+
+      if (isCalendar) {
+        const modeSwitchHTML = `
+          <div class="cal-mode-row">
+            <div class="segmented two-col" style="width:140px;">
+              <button type="button" data-cmode="month" class="${uiState.calendarMode === 'month' ? 'active' : ''}" style="min-height:32px; font-size:12px;">월간</button>
+              <button type="button" data-cmode="year" class="${uiState.calendarMode === 'year' ? 'active' : ''}" style="min-height:32px; font-size:12px;">연간</button>
+            </div>
+          </div>
+        `;
+
+        if (uiState.calendarMode === 'month') {
+          const y = uiState.anchorDate.getFullYear();
+          const m = uiState.anchorDate.getMonth();
+          const firstDay = new Date(y, m, 1).getDay();
+          const lastDate = new Date(y, m + 1, 0).getDate();
+
+          const ymPrefix = `${y}-${String(m + 1).padStart(2, '0')}`;
+          if (!uiState.selectedCalDate || !uiState.selectedCalDate.startsWith(ymPrefix)) {
+            uiState.selectedCalDate = todayYMD.startsWith(ymPrefix) ? todayYMD : `${ymPrefix}-01`;
+          }
+
+          const dayStats = {};
+          appData.transactions.forEach(tx => {
+            if (tx.date >= start && tx.date <= end) {
+              if (!dayStats[tx.date]) dayStats[tx.date] = { in: 0, out: 0 };
+              if (tx.type === 'income') dayStats[tx.date].in += tx.amount;
+              else if (tx.type === 'expense') dayStats[tx.date].out += tx.amount;
+            }
+          });
+
+          const cells = [];
+          for (let i = 0; i < firstDay; i++) cells.push(`<div class="cal-cell is-empty"></div>`);
+          for (let d = 1; d <= lastDate; d++) {
+            const dStr = `${ymPrefix}-${String(d).padStart(2, '0')}`;
+            const st = dayStats[dStr] || { in: 0, out: 0 };
+            const isToday = dStr === todayYMD;
+            const isSelected = dStr === uiState.selectedCalDate;
+            cells.push(`
+              <button type="button" class="cal-cell ${isToday ? 'is-today' : ''} ${isSelected ? 'selected' : ''}" data-pick-cal-date="${esc(dStr)}">
+                <span class="cal-day-num tabular">${d}</span>
+                ${st.in > 0 ? `<span class="cal-amt in tabular">+${formatCompactKRW(st.in)}</span>` : ''}
+                ${st.out > 0 ? `<span class="cal-amt out tabular">-${formatCompactKRW(st.out)}</span>` : ''}
+              </button>
+            `);
+          }
+
+          const selDate = uiState.selectedCalDate;
+          const selItems = appData.transactions.filter(tx => tx.date === selDate);
+          const selNet = selItems.reduce((s, t) => s + (t.type === 'income' ? t.amount : t.type === 'expense' ? -t.amount : 0), 0);
+
+          const selDetailHTML = `
+            <div class="date-group">
+              <div class="date-group-header">
+                <div class="date-header-left">
+                  <span>${selDate} (${getWeekdayKo(selDate)})</span>
+                  <button type="button" class="date-add-btn" data-add-date="${esc(selDate)}" title="${esc(selDate)}에 기록 추가" aria-label="${esc(selDate)}에 기록 추가"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+                </div>
+                <div class="date-header-right">
+                  <span class="tabular ${selNet > 0 ? 'income-text' : selNet < 0 ? 'expense-text' : 'transfer-text'}">${formatKRW(selNet, true)}</span>
+                </div>
+              </div>
+              ${selItems.length === 0
+                ? `<div style="padding:20px 14px; text-align:center; font-size:13px; color:var(--text-muted);">이 날짜에 기록된 내역이 없습니다.</div>`
+                : selItems.map(buildTxRowHTML).join('')}
+            </div>
+          `;
+
+          rightColHTML = `
+            <div class="card">
+              ${modeSwitchHTML}
+              <div class="cal-weekdays">
+                <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+              </div>
+              <div class="cal-grid">${cells.join('')}</div>
+            </div>
+            ${selDetailHTML}
+          `;
+        } else {
+          const y = uiState.anchorDate.getFullYear();
+          const curY = new Date().getFullYear();
+          const curM = new Date().getMonth() + 1;
+
+          const monthCards = Array.from({ length: 12 }, (_, idx) => {
+            const mNum = idx + 1;
+            const prefix = `${y}-${String(mNum).padStart(2, '0')}`;
+            let mIn = 0, mOut = 0;
+            appData.transactions.forEach(tx => {
+              if (tx.date.startsWith(prefix)) {
+                if (tx.type === 'income') mIn += tx.amount;
+                else if (tx.type === 'expense') mOut += tx.amount;
+              }
+            });
+            const mNet = mIn - mOut;
+            const isThisMonth = (y === curY && mNum === curM);
+            return `
+              <button type="button" class="year-month-card ${isThisMonth ? 'is-this-month' : ''}" data-open-month="${idx}">
+                <div class="year-month-title">
+                  <span>${mNum}월</span>
+                  <span class="muted-text" style="font-size:11px; font-weight:600;">›</span>
+                </div>
+                <div class="year-month-row">
+                  <span class="muted-text">수입</span>
+                  <span class="tabular ${mIn > 0 ? 'income-text' : 'muted-text'}" style="font-weight:700;">+${formatCompactKRW(mIn)}</span>
+                </div>
+                <div class="year-month-row">
+                  <span class="muted-text">지출</span>
+                  <span class="tabular ${mOut > 0 ? 'expense-text' : 'muted-text'}" style="font-weight:700;">-${formatCompactKRW(mOut)}</span>
+                </div>
+                <div class="year-month-row" style="border-top:1px solid var(--border-light); padding-top:3px; margin-top:2px;">
+                  <span class="muted-text">합계</span>
+                  <span class="tabular" style="font-weight:800; color:var(--text-primary);">${formatCompactKRW(mNet)}</span>
+                </div>
+              </button>
+            `;
           }).join('');
+
+          rightColHTML = `
+            <div class="card">
+              ${modeSwitchHTML}
+              <div class="year-cal-grid">${monthCards}</div>
+            </div>
+          `;
+        }
+      }
+
+      const assetOptions = [
+        `<option value="all">전체 자산</option>`,
+        ...appData.assetCategories.map(group => {
+          const groupAssets = appData.assets.filter(a => a.categoryId === group.id);
+          if (!groupAssets.length) return '';
+          const opts = groupAssets
+            .map(a => `<option value="${esc(a.id)}" ${uiState.filterAsset === a.id ? 'selected' : ''}>${esc(a.name)}</option>`)
+            .join('');
+          return `<optgroup label="${esc(group.name)}">${opts}</optgroup>`;
+        })
+      ].join('');
 
       el.innerHTML = `
         <div class="ledger-grid">
           <div class="ledger-side">
             <div class="period-bar">
-              <div class="segmented" role="group" aria-label="기간 단위">
-                <button type="button" data-pmode="week" class="${uiState.periodMode === 'week' ? 'active' : ''}">주간</button>
-                <button type="button" data-pmode="month" class="${uiState.periodMode === 'month' ? 'active' : ''}">월간</button>
-                <button type="button" data-pmode="year" class="${uiState.periodMode === 'year' ? 'active' : ''}">연간</button>
+              <div class="segmented two-col" role="group" aria-label="보기 방식">
+                <button type="button" data-lview="list" class="${!isCalendar ? 'active' : ''}">내역</button>
+                <button type="button" data-lview="calendar" class="${isCalendar ? 'active' : ''}">캘린더</button>
               </div>
               <div class="period-nav">
                 <button type="button" class="period-nav-btn" id="btnPrevPeriod" aria-label="이전 기간">
                   <svg class="icon"><use href="#ico-prev"></use></svg>
                 </button>
                 <div class="period-label tabular">
-                  ${esc(label)}
+                  <button type="button" id="periodLabelBtn" style="font-weight:800; color:var(--text-primary);" title="클릭하여 연간 캘린더 보기">${esc(label)}</button>
                   ${isCurrentPeriod ? '' : `<button type="button" class="today-chip" id="btnGoToday">오늘</button>`}
                 </div>
                 <button type="button" class="period-nav-btn" id="btnNextPeriod" aria-label="다음 기간">
@@ -2642,100 +3030,121 @@
               </div>
             </div>
 
-            <div class="card filter-card">
-              <div class="filter-pills">
-                <button type="button" class="pill-btn ${uiState.filterType === 'all' ? 'active' : ''}" data-ftype="all">전체</button>
-                <button type="button" class="pill-btn ${uiState.filterType === 'income' ? 'active' : ''}" data-ftype="income">수입</button>
-                <button type="button" class="pill-btn ${uiState.filterType === 'expense' ? 'active' : ''}" data-ftype="expense">지출</button>
-                <button type="button" class="pill-btn ${uiState.filterType === 'transfer' ? 'active' : ''}" data-ftype="transfer">이체</button>
+            ${isCalendar ? '' : `
+              <div class="card filter-card">
+                <div class="filter-pills">
+                  <button type="button" class="pill-btn ${uiState.filterType === 'all' ? 'active' : ''}" data-ftype="all">전체</button>
+                  <button type="button" class="pill-btn ${uiState.filterType === 'income' ? 'active' : ''}" data-ftype="income">수입</button>
+                  <button type="button" class="pill-btn ${uiState.filterType === 'expense' ? 'active' : ''}" data-ftype="expense">지출</button>
+                  <button type="button" class="pill-btn ${uiState.filterType === 'transfer' ? 'active' : ''}" data-ftype="transfer">이체</button>
+                </div>
+                <div class="filter-inputs">
+                  <input type="search" id="ledgerSearch" class="input" placeholder="검색 (메모·카테고리)" value="${esc(uiState.searchQuery)}" />
+                  <select id="ledgerAssetFilter" class="select">${assetOptions}</select>
+                </div>
               </div>
-              <div class="filter-inputs">
-                <input type="search" id="ledgerSearch" class="input" placeholder="검색 (메모·자산)" value="${esc(uiState.searchQuery)}" />
-                <select id="ledgerCatFilter" class="select">${catOptions}</select>
-              </div>
-            </div>
+            `}
           </div>
 
-          <div class="ledger-list-col">${listHTML}</div>
+          <div class="ledger-list-col">${rightColHTML}</div>
         </div>
       `;
 
-      el.querySelectorAll('[data-pmode]').forEach(btn => {
+      el.querySelectorAll('[data-lview]').forEach(btn => {
         btn.addEventListener('click', () => {
-          uiState.periodMode = btn.dataset.pmode;
+          uiState.ledgerView = btn.dataset.lview;
           renderLedgerTab();
         });
       });
+
+      el.querySelectorAll('[data-cmode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.calendarMode = btn.dataset.cmode;
+          renderLedgerTab();
+        });
+      });
+
       document.getElementById('btnPrevPeriod').addEventListener('click', () => {
-        shiftAnchorDate(uiState.periodMode, -1);
+        shiftAnchorDate(activePeriodMode, -1);
         renderLedgerTab();
       });
       document.getElementById('btnNextPeriod').addEventListener('click', () => {
-        shiftAnchorDate(uiState.periodMode, 1);
+        shiftAnchorDate(activePeriodMode, 1);
         renderLedgerTab();
       });
+      const periodLabelBtn = document.getElementById('periodLabelBtn');
+      if (periodLabelBtn) {
+        periodLabelBtn.addEventListener('click', () => {
+          if (!isCalendar || uiState.calendarMode !== 'year') {
+            uiState.ledgerView = 'calendar';
+            uiState.calendarMode = 'year';
+            renderLedgerTab();
+          }
+        });
+      }
       const goTodayBtn = document.getElementById('btnGoToday');
       if (goTodayBtn) {
         goTodayBtn.addEventListener('click', () => {
           uiState.anchorDate = new Date();
+          uiState.selectedCalDate = formatDateYMD(new Date());
           renderLedgerTab();
         });
       }
-      el.querySelectorAll('[data-ftype]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          uiState.filterType = btn.dataset.ftype;
-          renderLedgerTab();
+
+      if (!isCalendar) {
+        updateLedgerListOnly();
+
+        el.querySelectorAll('[data-ftype]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            uiState.filterType = btn.dataset.ftype;
+            renderLedgerTab();
+          });
         });
-      });
-      document.getElementById('ledgerSearch').addEventListener('input', (e) => {
-        uiState.searchQuery = e.target.value;
-        const caret = e.target.selectionStart;
-        renderLedgerTab();
-        const nextInput = document.getElementById('ledgerSearch');
-        if (nextInput) {
-          nextInput.focus();
-          nextInput.setSelectionRange(caret, caret);
+        const searchInput = document.getElementById('ledgerSearch');
+        if (searchInput) {
+          let searchTimer = null;
+          searchInput.addEventListener('input', (e) => {
+            uiState.searchQuery = e.target.value;
+            uiState.searchRenderLimit = 100;
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => {
+              updateLedgerListOnly();
+            }, 100);
+          });
         }
-      });
-      document.getElementById('ledgerCatFilter').addEventListener('change', (e) => {
-        uiState.filterCategory = e.target.value;
-        renderLedgerTab();
-      });
-
-      const toggleAllBtn = document.getElementById('btnToggleAllDates');
-      if (toggleAllBtn) {
-        toggleAllBtn.addEventListener('click', () => {
-          if (allCollapsed) {
-            uiState.collapsedDates = uiState.collapsedDates.filter(d => !sortedDates.includes(d));
-          } else {
-            uiState.collapsedDates = Array.from(new Set([...uiState.collapsedDates, ...sortedDates]));
-          }
-          renderLedgerTab();
+        const assetFilter = document.getElementById('ledgerAssetFilter');
+        if (assetFilter) {
+          assetFilter.addEventListener('change', (e) => {
+            uiState.filterAsset = e.target.value;
+            updateLedgerListOnly();
+          });
+        }
+      } else {
+        el.querySelectorAll('[data-pick-cal-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            uiState.selectedCalDate = btn.dataset.pickCalDate;
+            renderLedgerTab();
+          });
+        });
+        el.querySelectorAll('[data-open-month]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetMonth = Number(btn.dataset.openMonth);
+            uiState.anchorDate = new Date(uiState.anchorDate.getFullYear(), targetMonth, 1);
+            uiState.ledgerView = 'list';
+            uiState.periodMode = 'month';
+            renderLedgerTab();
+          });
+        });
+        el.querySelectorAll('[data-add-date]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openRecordModal(null, btn.dataset.addDate);
+          });
+        });
+        el.querySelectorAll('[data-edit-tx]').forEach(btn => {
+          btn.addEventListener('click', () => openRecordModal(btn.dataset.editTx));
         });
       }
-
-      el.querySelectorAll('[data-toggle-date]').forEach(header => {
-        header.addEventListener('click', () => {
-          const d = header.dataset.toggleDate;
-          if (uiState.collapsedDates.includes(d)) {
-            uiState.collapsedDates = uiState.collapsedDates.filter(x => x !== d);
-          } else {
-            uiState.collapsedDates.push(d);
-          }
-          renderLedgerTab();
-        });
-      });
-
-      el.querySelectorAll('[data-add-date]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openRecordModal(null, btn.dataset.addDate);
-        });
-      });
-
-      el.querySelectorAll('[data-edit-tx]').forEach(btn => {
-        btn.addEventListener('click', () => openRecordModal(btn.dataset.editTx));
-      });
     }
 
     // --- [SUB-07-2] 통계 탭과 차트 ---
@@ -2762,7 +3171,7 @@
         buckets.forEach(b => {
           if (tx.date >= b.start && tx.date <= b.end) {
             if (tx.type === 'income') b.income += tx.amount;
-            else b.expense += tx.amount;
+            else if (tx.type === 'expense') b.expense += tx.amount;
           }
         });
       });
@@ -3385,7 +3794,7 @@
             try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
             appData = createEmptyData();
             uiState.filterType = 'all';
-            uiState.filterCategory = 'all';
+            uiState.filterAsset = 'all';
             uiState.searchQuery = '';
             uiState.assetEditId = null;
             saveData();
