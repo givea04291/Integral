@@ -85,7 +85,7 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
       background: var(--bg-page);
       color: var(--text-primary);
       font-family: var(--font-sans);
@@ -623,8 +623,80 @@
 
     .filter-pills {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
+    }
+
+    .today-chip {
+      min-height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .today-chip:active {
+      background: var(--border);
+    }
+
+    .ledger-list-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .text-toggle-btn {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .text-toggle-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .date-header-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .date-header-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .date-add-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .date-add-btn:active {
+      background: var(--border);
     }
 
     .pill-btn {
@@ -853,6 +925,70 @@
     .mini-btn:active { background: var(--bg-subtle); }
     .mini-btn.danger { color: var(--accent-expense); border-color: #FECACA; background: var(--accent-expense-bg); }
 
+	/* 가용/숨긴 자산 토글 스위치 */
+    .asset-toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .asset-toggle-wrap.on {
+      color: var(--text-primary);
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: #D1D5DB;
+      border-radius: 999px;
+      transition: background 0.18s ease;
+    }
+
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      transition: transform 0.18s ease;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--bg-dark);
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(16px);
+    }
+
+    .asset-item.is-hidden-asset .asset-name,
+    .asset-item.is-hidden-asset .asset-balance {
+      opacity: 0.48;
+    }
+
     /* 차트 컨테이너 (높이 제한으로 SVG 과대 확장 방지) */
     .chart-box {
       width: 100%;
@@ -982,6 +1118,18 @@
       animation: slideUp 0.18s ease;
     }
 
+	/* 설정(관리) 모달 높이 고정: 탭 전환 시 덜컥거림 방지 */
+    #manageModal .modal-sheet {
+      height: 78vh;
+    }
+
+    @media (min-width: 600px) {
+      #manageModal .modal-sheet {
+        height: 640px;
+        max-height: 85vh;
+      }
+    }
+
     @media (min-width: 600px) {
       .modal-sheet {
         border-radius: 22px;
@@ -1025,14 +1173,14 @@
     /* 빠른 기록 모달 전용 */
     .type-toggle {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
     }
 
     .type-btn {
       min-height: 46px;
       border-radius: var(--radius-md);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       border: 1.5px solid var(--border);
       color: var(--text-muted);
@@ -1050,6 +1198,14 @@
       color: var(--accent-expense);
       border-color: var(--accent-expense);
     }
+
+    .type-btn.active-transfer {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: #6B7280;
+    }
+
+    .transfer-text { color: #6B7280; }
 
     .amount-display-box {
       background: var(--bg-subtle);
@@ -1132,6 +1288,101 @@
       background: var(--bg-dark);
       color: #FFFFFF;
       border-color: var(--bg-dark);
+    }
+	
+	/* Zero-Scroll 아코디언 요약 박스 */
+    .acc-header-box {
+      width: 100%;
+      background: var(--bg-subtle);
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .acc-header-box:active {
+      background: var(--border);
+    }
+
+    .acc-header-box.open {
+      border-color: var(--bg-dark);
+      background: #FFFFFF;
+    }
+
+    .acc-header-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .acc-header-value {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+      flex: 1;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .acc-header-value.amount {
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+
+    .acc-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(17, 19, 21, 0.06);
+      flex-shrink: 0;
+    }
+
+    .acc-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .folder-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .folder-pill {
+      min-height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .folder-pill.selected {
+      background: var(--bg-dark);
+      color: #FFFFFF;
+      border-color: var(--bg-dark);
+    }
+
+    .asset-sub-box {
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
     }
 
     .field-group {
@@ -1434,7 +1685,7 @@
       </div>
 
       <div class="sidebar-total-card">
-        <div class="sidebar-total-label">현재 총자산</div>
+        <div class="sidebar-total-label">가용 자산 (실사용)</div>
         <div class="sidebar-total-value tabular" id="sidebarTotalAssets">0원</div>
       </div>
 
@@ -1473,7 +1724,7 @@
         </div>
         <div class="brand-text-wrap">
           <span class="brand-name">Integral</span>
-          <span class="brand-sub tabular">총자산 <strong id="mobileTotalAssets" style="color:var(--text-primary);">0원</strong></span>
+          <span class="brand-sub tabular">가용 자산 <strong id="mobileTotalAssets" style="color:var(--text-primary);">0원</strong></span>
         </div>
       </div>
       <div class="header-actions">
@@ -1517,7 +1768,7 @@
   <div class="modal-backdrop" id="recordModal" role="dialog" aria-modal="true" aria-labelledby="recordModalTitle">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h2 class="modal-title" id="recordModalTitle">빠른 기록 ∫ +</h2>
+        <h2 class="modal-title" id="recordModalTitle">기록하기 ∫ +</h2>
         <button type="button" class="icon-btn" id="btnCloseRecordModal" aria-label="닫기" style="border:none; min-width:38px; min-height:38px;">
           <svg class="icon"><use href="#ico-close"></use></svg>
         </button>
@@ -1526,6 +1777,7 @@
         <div class="type-toggle">
           <button type="button" class="type-btn" id="recTypeIncome" data-type="income">수입 (+)</button>
           <button type="button" class="type-btn active-expense" id="recTypeExpense" data-type="expense">지출 (-)</button>
+		  <button type="button" class="type-btn" id="recTypeTransfer" data-type="transfer">이체 (⇄)</button>
         </div>
 
         <div class="field-group">
@@ -1533,45 +1785,80 @@
           <input type="date" id="recDate" class="input tabular" />
         </div>
 
+        <!-- 1. 금액 아코디언 -->
         <div class="field-group">
-          <span class="field-label">금액</span>
-          <div class="amount-display-box">
-            <span class="muted-text" style="font-weight:700;">KRW</span>
-            <div class="amount-display-val tabular" id="recAmountDisplay">0원</div>
-          </div>
-          <div class="quick-chips">
-            <button type="button" class="chip-btn" data-chip="+10000">+1만</button>
-            <button type="button" class="chip-btn" data-chip="+50000">+5만</button>
-            <button type="button" class="chip-btn" data-chip="+100000">+10만</button>
-            <button type="button" class="chip-btn" data-chip="000">000</button>
-            <button type="button" class="chip-btn" data-chip="clear">C</button>
-          </div>
-          <div class="keypad" aria-label="숫자 키패드">
-            <button type="button" class="key-btn" data-key="1">1</button>
-            <button type="button" class="key-btn" data-key="2">2</button>
-            <button type="button" class="key-btn" data-key="3">3</button>
-            <button type="button" class="key-btn" data-key="4">4</button>
-            <button type="button" class="key-btn" data-key="5">5</button>
-            <button type="button" class="key-btn" data-key="6">6</button>
-            <button type="button" class="key-btn" data-key="7">7</button>
-            <button type="button" class="key-btn" data-key="8">8</button>
-            <button type="button" class="key-btn" data-key="9">9</button>
-            <button type="button" class="key-btn" data-key="000">000</button>
-            <button type="button" class="key-btn" data-key="0">0</button>
-            <button type="button" class="key-btn" data-key="back" aria-label="지우기">
-              <svg class="icon"><use href="#ico-backspace"></use></svg>
-            </button>
+          <button type="button" class="acc-header-box open" id="accAmountToggle">
+            <span class="acc-header-label">금액</span>
+            <span class="acc-header-value amount tabular" id="recAmountDisplay">0원</span>
+            <span class="acc-badge" id="accAmountBadge">입력중</span>
+          </button>
+          <div class="acc-panel" id="accAmountPanel">
+            <div class="quick-chips">
+              <button type="button" class="chip-btn" data-chip="+1000">+1천</button>
+              <button type="button" class="chip-btn" data-chip="+10000">+1만</button>
+              <button type="button" class="chip-btn" data-chip="+100000">+10만</button>
+              <button type="button" class="chip-btn" data-chip="clear">C</button>
+            </div>
+            <div class="keypad" aria-label="숫자 키패드">
+              <button type="button" class="key-btn" data-key="1">1</button>
+              <button type="button" class="key-btn" data-key="2">2</button>
+              <button type="button" class="key-btn" data-key="3">3</button>
+              <button type="button" class="key-btn" data-key="4">4</button>
+              <button type="button" class="key-btn" data-key="5">5</button>
+              <button type="button" class="key-btn" data-key="6">6</button>
+              <button type="button" class="key-btn" data-key="7">7</button>
+              <button type="button" class="key-btn" data-key="8">8</button>
+              <button type="button" class="key-btn" data-key="9">9</button>
+              <button type="button" class="key-btn" data-key="00">00</button>
+              <button type="button" class="key-btn" data-key="0">0</button>
+              <button type="button" class="key-btn" data-key="back" aria-label="지우기">
+                <svg class="icon"><use href="#ico-backspace"></use></svg>
+              </button>
+            </div>
+            <button type="button" class="btn btn-block" id="btnConfirmAmount" style="min-height:40px; background:#FFFFFF; color:var(--text-primary); border:1.5px solid var(--bg-dark);">확인 ▾</button>
           </div>
         </div>
 
-        <div class="field-group">
-          <span class="field-label">카테고리 선택</span>
-          <div class="choice-grid" id="recCategoryGrid"></div>
+        <!-- 2. 카테고리 아코디언 -->
+        <div class="field-group" id="recCategoryGroup">
+          <button type="button" class="acc-header-box" id="accCategoryToggle">
+            <span class="acc-header-label">카테고리</span>
+            <span class="acc-header-value" id="recCategorySummary">선택 안 됨</span>
+            <span class="acc-badge" id="accCategoryBadge">수정 ▾</span>
+          </button>
+          <div class="acc-panel hidden" id="accCategoryPanel">
+            <div class="choice-grid" id="recCategoryGrid"></div>
+          </div>
         </div>
 
+        <!-- 3. 변동(보내는) 자산 아코디언 -->
         <div class="field-group">
-          <span class="field-label">변동 자산 선택</span>
-          <div class="choice-grid" id="recAssetGrid"></div>
+          <button type="button" class="acc-header-box" id="accAssetToggle">
+            <span class="acc-header-label" id="recAssetLabel">변동 자산</span>
+            <span class="acc-header-value" id="recAssetSummary">선택 안 됨</span>
+            <span class="acc-badge" id="accAssetBadge">수정 ▾</span>
+          </button>
+          <div class="acc-panel hidden" id="accAssetPanel">
+            <div class="folder-chip-row" id="recAssetFolderRow"></div>
+            <div class="asset-sub-box">
+              <div class="choice-grid" id="recAssetGrid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. 받는 자산 아코디언 (이체 전용) -->
+        <div class="field-group hidden" id="recToAssetGroup">
+          <button type="button" class="acc-header-box" id="accToAssetToggle">
+            <span class="acc-header-label">받는 자산</span>
+            <span class="acc-header-value" id="recToAssetSummary">선택 안 됨</span>
+            <span class="acc-badge" id="accToAssetBadge">수정 ▾</span>
+          </button>
+          <div class="acc-panel hidden" id="accToAssetPanel">
+            <div class="folder-chip-row" id="recToAssetFolderRow"></div>
+            <div class="asset-sub-box">
+              <div class="choice-grid" id="recToAssetGrid"></div>
+            </div>
+          </div>
         </div>
 
         <div class="field-group">
@@ -1690,57 +1977,26 @@
     // --- [SUB-04-1] 처음 시작용 예시 데이터 ---
     const STORAGE_KEY = 'integral_ledger_data_v1';
 
-    function createSampleData() {
-      const today = new Date();
-      const fmt = (daysAgo) => {
-        const d = new Date(today);
-        d.setDate(d.getDate() - daysAgo);
-        return formatDateYMD(d);
-      };
-
+	function createEmptyData() {
       return {
         version: 1,
         incomeCategories: [
-          { id: 'ic_salary', name: '급여' },
-          { id: 'ic_side', name: '부수입' },
-          { id: 'ic_interest', name: '이자/배당' },
-          { id: 'ic_allowance', name: '용돈/기타' }
+          { id: 'ic_default', name: '기타' }
         ],
         expenseCategories: [
-          { id: 'ec_food', name: '식비' },
-          { id: 'ec_cafe', name: '카페/간식' },
-          { id: 'ec_transport', name: '교통비' },
-          { id: 'ec_housing', name: '주거/통신' },
-          { id: 'ec_shopping', name: '쇼핑' },
-          { id: 'ec_health', name: '건강/의료' },
-          { id: 'ec_etc', name: '기타' }
+          { id: 'ec_default', name: '기타' }
         ],
         assetCategories: [
-          { id: 'ac_cash', name: '현금/은행' },
-          { id: 'ac_invest', name: '투자/증권' },
-          { id: 'ac_debt', name: '카드/부채' }
+          { id: 'ac_default', name: '기타' }
         ],
         assets: [
-          { id: 'as_shinhan', categoryId: 'ac_cash', name: '신한은행', balance: 3450000 },
-          { id: 'as_toss', categoryId: 'ac_cash', name: '토스뱅크', balance: 1280000 },
-          { id: 'as_cash', categoryId: 'ac_cash', name: '현금', balance: 120000 },
-          { id: 'as_kiwoom', categoryId: 'ac_invest', name: '키움증권', balance: 8900000 },
-          { id: 'as_kbcard', categoryId: 'ac_debt', name: '국민카드', balance: -420000 }
+          { id: 'as_default', categoryId: 'ac_default', name: '현금', balance: 0 }
         ],
-        transactions: [
-          { id: 'tx_1', type: 'income', date: fmt(18), amount: 3200000, categoryId: 'ic_salary', assetId: 'as_shinhan', memo: '월 급여' },
-          { id: 'tx_2', type: 'expense', date: fmt(15), amount: 550000, categoryId: 'ec_housing', assetId: 'as_shinhan', memo: '월세 및 관리비' },
-          { id: 'tx_3', type: 'expense', date: fmt(10), amount: 18500, categoryId: 'ec_food', assetId: 'as_kbcard', memo: '점심 식사' },
-          { id: 'tx_4', type: 'expense', date: fmt(7), amount: 5500, categoryId: 'ec_cafe', assetId: 'as_toss', memo: '아메리카노' },
-          { id: 'tx_5', type: 'expense', date: fmt(4), amount: 62000, categoryId: 'ec_transport', assetId: 'as_kbcard', memo: '대중교통 월 정산' },
-          { id: 'tx_6', type: 'income', date: fmt(2), amount: 180000, categoryId: 'ic_side', assetId: 'as_toss', memo: '중고거래 및 부수입' },
-          { id: 'tx_7', type: 'expense', date: fmt(1), amount: 14500, categoryId: 'ec_food', assetId: 'as_toss', memo: '저녁 장보기' },
-          { id: 'tx_8', type: 'expense', date: fmt(0), amount: 4800, categoryId: 'ec_cafe', assetId: 'as_cash', memo: '편의점 간식' }
-        ]
+        transactions: []
       };
     }
 
-    let appData = createSampleData();
+    let appData = createEmptyData();
     const uiState = {
       activeTab: 'ledger',
       periodMode: 'month',
@@ -1748,9 +2004,11 @@
       filterType: 'all',
       filterCategory: 'all',
       searchQuery: '',
+      collapsedDates: [],
       manageTab: 'expenseCat',
       statsMode: 'month',
-      recordDraft: { editId: null, type: 'expense', date: '', amountStr: '0', categoryId: '', assetId: '', memo: '' },
+      recordDraft: { editId: null, type: 'expense', date: '', amountStr: '0', categoryId: '', assetId: '', toAssetId: '', memo: '' },
+	  recordStep: 'amount', // 'amount' | 'category' | 'asset' | 'toAsset' | 'none'
       assetEditId: null,
       confirmCallback: null
     };
@@ -1858,7 +2116,7 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
-          appData = createSampleData();
+          appData = createEmptyData();
           saveData();
           return;
         }
@@ -1868,11 +2126,11 @@
           appData.assets.forEach(a => { delete a.memo; });
           saveData();
         } else {
-          appData = createSampleData();
+          appData = createEmptyData();
           saveData();
         }
       } catch (err) {
-        appData = createSampleData();
+        appData = createEmptyData();
         saveData();
       }
     }
@@ -1913,14 +2171,35 @@
           }
           openConfirm(
             '백업 데이터 복원',
-            '기존 데이터가 모두 대체됩니다. 계속하시겠습니까?',
+            '기존 데이터가 모두 삭제되고 불러온 JSON 데이터로 완전히 대체됩니다. 계속하시겠습니까?',
             '덮어쓰기',
             () => {
-              appData = parsed;
+              // 1. 기존 브라우저 내부저장소 데이터 완전히 삭제
+              try {
+                localStorage.removeItem(STORAGE_KEY);
+              } catch (_) {}
+
+              // 2. 불러온 JSON의 핵심 데이터만 새 객체로 교체 (이전 참조/찌꺼기 제거)
+              appData = {
+                version: parsed.version ?? 1,
+                incomeCategories: Array.isArray(parsed.incomeCategories) ? parsed.incomeCategories : [],
+                expenseCategories: Array.isArray(parsed.expenseCategories) ? parsed.expenseCategories : [],
+                assetCategories: Array.isArray(parsed.assetCategories) ? parsed.assetCategories : [],
+                assets: Array.isArray(parsed.assets) ? parsed.assets : [],
+                transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+              };
+
+              // 3. 필터·검색어·편집 중이던 임시 상태 초기화
+              uiState.filterType = 'all';
+              uiState.filterCategory = 'all';
+              uiState.searchQuery = '';
+              uiState.assetEditId = null;
+
+              // 4. 새 데이터만 저장 및 화면 다시 그리기
               saveData();
               renderAll();
               renderManageContent();
-              showToast('백업 데이터를 복원했습니다.');
+              showToast('기존 데이터를 비우고 백업 데이터를 복원했습니다.');
             }
           );
         } catch (err) {
@@ -1939,10 +2218,17 @@
 
     // --- [SUB-06-1] 기록 추가·수정·삭제 및 잔액 되돌리기 ---
     function applyAssetDelta(tx, isRollback = false) {
+      const dir = isRollback ? -1 : 1;
+      if (tx.type === 'transfer') {
+        const fromAsset = appData.assets.find(a => a.id === tx.assetId);
+        const toAsset = appData.assets.find(a => a.id === tx.toAssetId);
+        if (fromAsset) fromAsset.balance = Math.round((Number(fromAsset.balance) || 0) - tx.amount * dir);
+        if (toAsset) toAsset.balance = Math.round((Number(toAsset.balance) || 0) + tx.amount * dir);
+        return;
+      }
       const asset = appData.assets.find(a => a.id === tx.assetId);
       if (!asset) return;
       const sign = tx.type === 'income' ? 1 : -1;
-      const dir = isRollback ? -1 : 1;
       asset.balance = Math.round((Number(asset.balance) || 0) + tx.amount * sign * dir);
     }
 
@@ -1960,7 +2246,7 @@
         const newTx = { id: uid('tx'), ...payload };
         appData.transactions.unshift(newTx);
         applyAssetDelta(newTx, false);
-        showToast(newTx.type === 'income' ? '수입이 기록되었습니다.' : '지출이 기록되었습니다.');
+        showToast(newTx.type === 'transfer' ? '이체가 기록되었습니다.' : newTx.type === 'income' ? '수입이 기록되었습니다.' : '지출이 기록되었습니다.');
       }
       saveData();
       renderAll();
@@ -2158,6 +2444,18 @@
       return appData.assets.reduce((sum, a) => sum + (Number(a.balance) || 0), 0);
     }
 
+    function getHiddenAssets() {
+      return appData.assets
+        .filter(a => a.isHidden)
+        .reduce((sum, a) => sum + (Number(a.balance) || 0), 0);
+    }
+
+    function getAvailableAssets() {
+      return appData.assets
+        .filter(a => !a.isHidden)
+        .reduce((sum, a) => sum + (Number(a.balance) || 0), 0);
+    }
+
     function getPeriodRange(mode, anchor) {
       const d = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
       if (mode === 'week') {
@@ -2214,9 +2512,9 @@
      */
 
     function renderAll() {
-      const totalStr = formatKRW(getTotalAssets());
-      document.getElementById('sidebarTotalAssets').textContent = totalStr;
-      document.getElementById('mobileTotalAssets').textContent = totalStr;
+      const availableStr = formatKRW(getAvailableAssets());
+      document.getElementById('sidebarTotalAssets').textContent = availableStr;
+      document.getElementById('mobileTotalAssets').textContent = availableStr;
       renderLedgerTab();
       renderStatsTab();
       renderAssetsTab();
@@ -2226,12 +2524,14 @@
     function renderLedgerTab() {
       const el = document.getElementById('tab-ledger');
       const { start, end, label } = getPeriodRange(uiState.periodMode, uiState.anchorDate);
+      const todayYMD = formatDateYMD(new Date());
+      const isCurrentPeriod = todayYMD >= start && todayYMD <= end;
 
       let periodIn = 0, periodOut = 0;
       appData.transactions.forEach(tx => {
         if (tx.date >= start && tx.date <= end) {
           if (tx.type === 'income') periodIn += tx.amount;
-          else periodOut += tx.amount;
+          else if (tx.type === 'expense') periodOut += tx.amount;
         }
       });
       const periodNet = periodIn - periodOut;
@@ -2243,6 +2543,7 @@
         groups[tx.date].push(tx);
       });
       const sortedDates = Object.keys(groups).sort((a, b) => (a < b ? 1 : -1));
+      const allCollapsed = sortedDates.length > 0 && sortedDates.every(d => uiState.collapsedDates.includes(d));
 
       const catOptions = [
         `<option value="all">전체 카테고리</option>`,
@@ -2250,16 +2551,29 @@
         ...appData.expenseCategories.map(c => `<option value="${esc(c.id)}" ${uiState.filterCategory === c.id ? 'selected' : ''}>[지출] ${esc(c.name)}</option>`)
       ].join('');
 
+      const toolbarHTML = sortedDates.length === 0 ? '' : `
+        <div class="ledger-list-toolbar">
+          <span class="tabular">총 ${filtered.length}건 · ${sortedDates.length}일</span>
+          <button type="button" class="text-toggle-btn" id="btnToggleAllDates">${allCollapsed ? '모두 펼치기 ▾' : '모두 접기 ▴'}</button>
+        </div>
+      `;
+
       const listHTML = sortedDates.length === 0
         ? `<div class="empty-state">선택한 기간에 해당하는 기록이 없습니다.<br/><strong>∫ 기록하기 +</strong> 버튼으로 추가해 보세요.</div>`
-        : sortedDates.map(date => {
+        : toolbarHTML + sortedDates.map(date => {
             const items = groups[date];
-            const dailyNet = items.reduce((s, t) => s + (t.type === 'income' ? t.amount : -t.amount), 0);
-            const rows = items.map(tx => {
-              const catName = findCategoryName(tx.type, tx.categoryId);
-              const assetName = findAssetName(tx.assetId);
-              const signClass = tx.type === 'income' ? 'income-text' : 'expense-text';
-              const amtStr = formatKRW(tx.type === 'income' ? tx.amount : -tx.amount, true);
+            const isCollapsed = uiState.collapsedDates.includes(date);
+            const dailyNet = items.reduce((s, t) => s + (t.type === 'income' ? t.amount : t.type === 'expense' ? -t.amount : 0), 0);
+            const rows = isCollapsed ? '' : items.map(tx => {
+              const isTransfer = tx.type === 'transfer';
+              const catName = isTransfer ? '이체' : findCategoryName(tx.type, tx.categoryId);
+              const assetName = isTransfer
+                ? `${findAssetName(tx.assetId)} → ${findAssetName(tx.toAssetId)}`
+                : findAssetName(tx.assetId);
+              const signClass = isTransfer ? 'transfer-text' : tx.type === 'income' ? 'income-text' : 'expense-text';
+              const amtStr = isTransfer
+                ? formatKRW(tx.amount)
+                : formatKRW(tx.type === 'income' ? tx.amount : -tx.amount, true);
               return `
                 <button type="button" class="tx-row" data-edit-tx="${esc(tx.id)}">
                   <div class="tx-left">
@@ -2275,9 +2589,15 @@
             }).join('');
             return `
               <div class="date-group">
-                <div class="date-group-header">
-                  <span>${date} (${getWeekdayKo(date)})</span>
-                  <span class="tabular ${dailyNet >= 0 ? 'income-text' : 'expense-text'}">${formatKRW(dailyNet, true)}</span>
+                <div class="date-group-header" data-toggle-date="${esc(date)}" style="cursor:pointer;">
+                  <div class="date-header-left">
+                    <span>${isCollapsed ? '▸' : '▾'}</span>
+                    <span>${date} (${getWeekdayKo(date)})</span>
+                    <button type="button" class="date-add-btn" data-add-date="${esc(date)}" title="${esc(date)}에 기록 추가" aria-label="${esc(date)}에 기록 추가"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+                  </div>
+                  <div class="date-header-right">
+                    <span class="tabular ${dailyNet > 0 ? 'income-text' : dailyNet < 0 ? 'expense-text' : 'transfer-text'}">${formatKRW(dailyNet, true)}</span>
+                  </div>
                 </div>
                 ${rows}
               </div>
@@ -2297,7 +2617,10 @@
                 <button type="button" class="period-nav-btn" id="btnPrevPeriod" aria-label="이전 기간">
                   <svg class="icon"><use href="#ico-prev"></use></svg>
                 </button>
-                <div class="period-label tabular">${esc(label)}</div>
+                <div class="period-label tabular">
+                  ${esc(label)}
+                  ${isCurrentPeriod ? '' : `<button type="button" class="today-chip" id="btnGoToday">오늘</button>`}
+                </div>
                 <button type="button" class="period-nav-btn" id="btnNextPeriod" aria-label="다음 기간">
                   <svg class="icon"><use href="#ico-next"></use></svg>
                 </button>
@@ -2322,8 +2645,9 @@
             <div class="card filter-card">
               <div class="filter-pills">
                 <button type="button" class="pill-btn ${uiState.filterType === 'all' ? 'active' : ''}" data-ftype="all">전체</button>
-                <button type="button" class="pill-btn ${uiState.filterType === 'income' ? 'active' : ''}" data-ftype="income">수입만</button>
-                <button type="button" class="pill-btn ${uiState.filterType === 'expense' ? 'active' : ''}" data-ftype="expense">지출만</button>
+                <button type="button" class="pill-btn ${uiState.filterType === 'income' ? 'active' : ''}" data-ftype="income">수입</button>
+                <button type="button" class="pill-btn ${uiState.filterType === 'expense' ? 'active' : ''}" data-ftype="expense">지출</button>
+                <button type="button" class="pill-btn ${uiState.filterType === 'transfer' ? 'active' : ''}" data-ftype="transfer">이체</button>
               </div>
               <div class="filter-inputs">
                 <input type="search" id="ledgerSearch" class="input" placeholder="검색 (메모·자산)" value="${esc(uiState.searchQuery)}" />
@@ -2350,6 +2674,13 @@
         shiftAnchorDate(uiState.periodMode, 1);
         renderLedgerTab();
       });
+      const goTodayBtn = document.getElementById('btnGoToday');
+      if (goTodayBtn) {
+        goTodayBtn.addEventListener('click', () => {
+          uiState.anchorDate = new Date();
+          renderLedgerTab();
+        });
+      }
       el.querySelectorAll('[data-ftype]').forEach(btn => {
         btn.addEventListener('click', () => {
           uiState.filterType = btn.dataset.ftype;
@@ -2370,6 +2701,38 @@
         uiState.filterCategory = e.target.value;
         renderLedgerTab();
       });
+
+      const toggleAllBtn = document.getElementById('btnToggleAllDates');
+      if (toggleAllBtn) {
+        toggleAllBtn.addEventListener('click', () => {
+          if (allCollapsed) {
+            uiState.collapsedDates = uiState.collapsedDates.filter(d => !sortedDates.includes(d));
+          } else {
+            uiState.collapsedDates = Array.from(new Set([...uiState.collapsedDates, ...sortedDates]));
+          }
+          renderLedgerTab();
+        });
+      }
+
+      el.querySelectorAll('[data-toggle-date]').forEach(header => {
+        header.addEventListener('click', () => {
+          const d = header.dataset.toggleDate;
+          if (uiState.collapsedDates.includes(d)) {
+            uiState.collapsedDates = uiState.collapsedDates.filter(x => x !== d);
+          } else {
+            uiState.collapsedDates.push(d);
+          }
+          renderLedgerTab();
+        });
+      });
+
+      el.querySelectorAll('[data-add-date]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openRecordModal(null, btn.dataset.addDate);
+        });
+      });
+
       el.querySelectorAll('[data-edit-tx]').forEach(btn => {
         btn.addEventListener('click', () => openRecordModal(btn.dataset.editTx));
       });
@@ -2560,28 +2923,37 @@
     function renderAssetsTab() {
       const el = document.getElementById('tab-assets');
       const totalAssets = getTotalAssets();
-      const positiveSum = appData.assets.filter(a => a.balance > 0).reduce((s, a) => s + a.balance, 0);
-      const debtSum = appData.assets.filter(a => a.balance < 0).reduce((s, a) => s + a.balance, 0);
+      const hiddenSum = getHiddenAssets();
+      const availableAssets = getAvailableAssets();
 
       const groupsHTML = appData.assetCategories.map(cat => {
         const items = appData.assets.filter(a => a.categoryId === cat.id);
         const catTotal = items.reduce((s, a) => s + (Number(a.balance) || 0), 0);
         const itemsHTML = items.length === 0
           ? `<div style="padding:14px 16px; font-size:13px; color:var(--text-muted);">등록된 자산 항목이 없습니다.</div>`
-          : items.map(a => `
-              <div class="asset-item">
+          : items.map(a => {
+              const isAvailable = !a.isHidden;
+              return `
+              <div class="asset-item ${isAvailable ? '' : 'is-hidden-asset'}">
                 <div class="asset-item-top">
                   <div style="min-width:0;">
                     <div class="asset-name">${esc(a.name)}</div>
                   </div>
                   <div class="asset-balance tabular ${a.balance < 0 ? 'expense-text' : ''}">${formatKRW(a.balance)}</div>
                 </div>
-                <div class="asset-actions">
-                  <button type="button" class="mini-btn" data-edit-asset="${esc(a.id)}">잔액 조정 / 수정</button>
-                  <button type="button" class="mini-btn danger" data-del-asset="${esc(a.id)}">삭제</button>
+                <div class="asset-actions" style="align-items:center; justify-content:space-between;">
+                  <label class="asset-toggle-wrap ${isAvailable ? 'on' : ''}">
+                    <span class="toggle-switch">
+                      <input type="checkbox" data-toggle-asset="${esc(a.id)}" ${isAvailable ? 'checked' : ''} />
+                      <span class="toggle-slider"></span>
+                    </span>
+                    <span>${isAvailable ? '가용' : '숨김'}</span>
+                  </label>
+                  <button type="button" class="mini-btn" data-edit-asset="${esc(a.id)}">잔액 수정</button>
                 </div>
               </div>
-            `).join('');
+            `;
+            }).join('');
 
         return `
           <div class="asset-group-card">
@@ -2600,30 +2972,28 @@
       el.innerHTML = `
         <div class="assets-wrap">
           <div class="dark-card">
-            <div class="summary-net-label">총자산 (모든 계좌·부채 통합)</div>
-            <div class="summary-net-value tabular">${formatKRW(totalAssets)}</div>
+            <div class="summary-net-label">가용 자산 (실사용 가능)</div>
+            <div class="summary-net-value tabular">${formatKRW(availableAssets)}</div>
             <div class="summary-grid">
               <div>
-                <div class="summary-sub-label">플러스 자산</div>
-                <div class="summary-sub-val in tabular">${formatKRW(positiveSum)}</div>
+                <div class="summary-sub-label">총 자산</div>
+                <div class="summary-sub-val tabular" style="color:#E5E7EB;">${formatKRW(totalAssets)}</div>
               </div>
               <div>
-                <div class="summary-sub-label">부채 / 카드</div>
-                <div class="summary-sub-val out tabular">${formatKRW(debtSum)}</div>
+                <div class="summary-sub-label">숨긴 자산</div>
+                <div class="summary-sub-val tabular" style="color:#9CA3AF;">${formatKRW(hiddenSum)}</div>
               </div>
             </div>
           </div>
 
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-dark" id="btnAddAssetQuick" style="flex:1; min-width:160px;">+ 자산 항목 추가</button>
-            <button type="button" class="btn btn-ghost" id="btnManageAssetsFromTab">순서 / 카테고리 관리</button>
+          <div>
+            <button type="button" class="btn btn-dark btn-block" id="btnManageAssetsFromTab">순서 / 카테고리 관리</button>
           </div>
 
           <div class="assets-grid">${groupsHTML}</div>
         </div>
       `;
 
-      document.getElementById('btnAddAssetQuick').addEventListener('click', () => openAssetEditModal(null));
       document.getElementById('btnManageAssetsFromTab').addEventListener('click', () => {
         uiState.manageTab = 'assets';
         openManageModal();
@@ -2631,8 +3001,15 @@
       el.querySelectorAll('[data-edit-asset]').forEach(btn => {
         btn.addEventListener('click', () => openAssetEditModal(btn.dataset.editAsset));
       });
-      el.querySelectorAll('[data-del-asset]').forEach(btn => {
-        btn.addEventListener('click', () => deleteAssetItem(btn.dataset.delAsset));
+      el.querySelectorAll('[data-toggle-asset]').forEach(chk => {
+        chk.addEventListener('change', (e) => {
+          const asset = appData.assets.find(a => a.id === e.target.dataset.toggleAsset);
+          if (!asset) return;
+          asset.isHidden = !e.target.checked;
+          saveData();
+          renderAll();
+          showToast(asset.isHidden ? `'${asset.name}' 숨긴 자산으로 전환` : `'${asset.name}' 가용 자산으로 전환`);
+        });
       });
     }
 
@@ -2656,7 +3033,7 @@
       renderAll();
     }
 
-    function openRecordModal(editId = null) {
+    function openRecordModal(editId = null, defaultDate = null) {
       const draft = uiState.recordDraft;
       if (editId) {
         const tx = appData.transactions.find(t => t.id === editId);
@@ -2667,18 +3044,22 @@
         draft.amountStr = String(tx.amount);
         draft.categoryId = tx.categoryId;
         draft.assetId = tx.assetId;
+        draft.toAssetId = tx.toAssetId || '';
         draft.memo = tx.memo || '';
+        uiState.recordStep = 'none';
         document.getElementById('recordModalTitle').textContent = '기록 수정';
         document.getElementById('btnDeleteRecord').classList.remove('hidden');
       } else {
         draft.editId = null;
         draft.type = 'expense';
-        draft.date = formatDateYMD(new Date());
+        draft.date = defaultDate || formatDateYMD(new Date());
         draft.amountStr = '0';
         draft.categoryId = appData.expenseCategories[0]?.id || '';
         draft.assetId = appData.assets[0]?.id || '';
+        draft.toAssetId = appData.assets[1]?.id || appData.assets[0]?.id || '';
         draft.memo = '';
-        document.getElementById('recordModalTitle').textContent = '빠른 기록 ∫ +';
+        uiState.recordStep = 'amount';
+        document.getElementById('recordModalTitle').textContent = '기록하기 ∫ +';
         document.getElementById('btnDeleteRecord').classList.add('hidden');
       }
       syncRecordModalUI();
@@ -2692,44 +3073,132 @@
     function syncRecordModalUI() {
       const draft = uiState.recordDraft;
       const isIn = draft.type === 'income';
+      const isOut = draft.type === 'expense';
+      const isTransfer = draft.type === 'transfer';
+      const step = uiState.recordStep;
+
       document.getElementById('recTypeIncome').className = 'type-btn' + (isIn ? ' active-income' : '');
-      document.getElementById('recTypeExpense').className = 'type-btn' + (!isIn ? ' active-expense' : '');
+      document.getElementById('recTypeExpense').className = 'type-btn' + (isOut ? ' active-expense' : '');
+      document.getElementById('recTypeTransfer').className = 'type-btn' + (isTransfer ? ' active-transfer' : '');
       document.getElementById('recDate').value = draft.date;
       document.getElementById('recMemo').value = draft.memo;
 
       const amtNum = parseInt(draft.amountStr, 10) || 0;
       const disp = document.getElementById('recAmountDisplay');
       disp.textContent = formatKRW(amtNum);
-      disp.className = 'amount-display-val tabular ' + (isIn ? 'income-text' : 'expense-text');
+      disp.className = 'acc-header-value amount tabular ' + (isTransfer ? 'transfer-text' : isIn ? 'income-text' : 'expense-text');
 
-      const cats = isIn ? appData.incomeCategories : appData.expenseCategories;
-      if (!cats.some(c => c.id === draft.categoryId)) {
-        draft.categoryId = cats[0]?.id || '';
-      }
-      const catGrid = document.getElementById('recCategoryGrid');
-      catGrid.innerHTML = cats.map(c =>
-        `<button type="button" class="choice-pill ${draft.categoryId === c.id ? 'selected' : ''}" data-pick-cat="${esc(c.id)}">${esc(c.name)}</button>`
-      ).join('');
-      catGrid.querySelectorAll('[data-pick-cat]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          draft.categoryId = btn.dataset.pickCat;
-          syncRecordModalUI();
+      const setAcc = (stepKey, toggleId, panelId, badgeId) => {
+        const isOpen = step === stepKey;
+        document.getElementById(toggleId).classList.toggle('open', isOpen);
+        document.getElementById(panelId).classList.toggle('hidden', !isOpen);
+        document.getElementById(badgeId).textContent = isOpen ? '접기 ▴' : '수정 ▾';
+      };
+
+      setAcc('amount', 'accAmountToggle', 'accAmountPanel', 'accAmountBadge');
+      setAcc('category', 'accCategoryToggle', 'accCategoryPanel', 'accCategoryBadge');
+      setAcc('asset', 'accAssetToggle', 'accAssetPanel', 'accAssetBadge');
+      setAcc('toAsset', 'accToAssetToggle', 'accToAssetPanel', 'accToAssetBadge');
+
+      document.getElementById('recCategoryGroup').classList.toggle('hidden', isTransfer);
+      document.getElementById('recToAssetGroup').classList.toggle('hidden', !isTransfer);
+      document.getElementById('recAssetLabel').textContent = isTransfer ? '보내는 자산' : '변동 자산';
+
+      if (!isTransfer) {
+        const cats = isIn ? appData.incomeCategories : appData.expenseCategories;
+        if (!cats.some(c => c.id === draft.categoryId)) {
+          draft.categoryId = cats[0]?.id || '';
+        }
+        const selectedCat = cats.find(c => c.id === draft.categoryId);
+        document.getElementById('recCategorySummary').textContent = selectedCat ? selectedCat.name : '선택 안 됨';
+
+        const catGrid = document.getElementById('recCategoryGrid');
+        catGrid.innerHTML = cats.map(c =>
+          `<button type="button" class="choice-pill ${draft.categoryId === c.id ? 'selected' : ''}" data-pick-cat="${esc(c.id)}">${esc(c.name)}</button>`
+        ).join('');
+        catGrid.querySelectorAll('[data-pick-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            draft.categoryId = btn.dataset.pickCat;
+            uiState.recordStep = 'asset';
+            syncRecordModalUI();
+          });
         });
-      });
+      }
+
+      function renderFolderAssetPicker(folderRowId, gridId, selectedAssetId, onSelectAsset, nextStep) {
+        const currentAsset = appData.assets.find(a => a.id === selectedAssetId) || appData.assets[0];
+        const activeCatId = currentAsset ? currentAsset.categoryId : (appData.assetCategories[0]?.id || '');
+
+        const folderRow = document.getElementById(folderRowId);
+        folderRow.innerHTML = appData.assetCategories.map(cat =>
+          `<button type="button" class="folder-pill ${cat.id === activeCatId ? 'selected' : ''}" data-pick-folder="${esc(cat.id)}">${esc(cat.name)}</button>`
+        ).join('');
+
+        folderRow.querySelectorAll('[data-pick-folder]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const catId = btn.dataset.pickFolder;
+            const firstInCat = appData.assets.find(a => a.categoryId === catId);
+            if (firstInCat) {
+              onSelectAsset(firstInCat.id);
+              syncRecordModalUI();
+            } else {
+              showToast('이 폴더에 등록된 자산이 없습니다.');
+            }
+          });
+        });
+
+        const assetsInFolder = appData.assets.filter(a => a.categoryId === activeCatId);
+        const grid = document.getElementById(gridId);
+        grid.innerHTML = assetsInFolder.length === 0
+          ? `<span class="muted-text" style="font-size:12px;">등록된 자산이 없습니다.</span>`
+          : assetsInFolder.map(a =>
+              `<button type="button" class="choice-pill ${selectedAssetId === a.id ? 'selected' : ''}" data-pick-item="${esc(a.id)}">${esc(a.name)}</button>`
+            ).join('');
+
+        grid.querySelectorAll('[data-pick-item]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            onSelectAsset(btn.dataset.pickItem);
+            uiState.recordStep = nextStep;
+            syncRecordModalUI();
+          });
+        });
+      }
 
       if (!appData.assets.some(a => a.id === draft.assetId)) {
         draft.assetId = appData.assets[0]?.id || '';
       }
-      const assetGrid = document.getElementById('recAssetGrid');
-      assetGrid.innerHTML = appData.assets.map(a =>
-        `<button type="button" class="choice-pill ${draft.assetId === a.id ? 'selected' : ''}" data-pick-asset="${esc(a.id)}">${esc(a.name)}</button>`
-      ).join('');
-      assetGrid.querySelectorAll('[data-pick-asset]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          draft.assetId = btn.dataset.pickAsset;
-          syncRecordModalUI();
-        });
-      });
+      const pickedAsset = appData.assets.find(a => a.id === draft.assetId);
+      const pickedAssetCat = appData.assetCategories.find(c => c.id === pickedAsset?.categoryId);
+      document.getElementById('recAssetSummary').textContent = pickedAsset
+        ? `${pickedAssetCat ? pickedAssetCat.name + ' · ' : ''}${pickedAsset.name}`
+        : '선택 안 됨';
+
+      renderFolderAssetPicker(
+        'recAssetFolderRow',
+        'recAssetGrid',
+        draft.assetId,
+        (id) => { draft.assetId = id; },
+        isTransfer ? 'toAsset' : 'none'
+      );
+
+      if (isTransfer) {
+        if (!appData.assets.some(a => a.id === draft.toAssetId)) {
+          draft.toAssetId = appData.assets.find(a => a.id !== draft.assetId)?.id || appData.assets[0]?.id || '';
+        }
+        const pickedTo = appData.assets.find(a => a.id === draft.toAssetId);
+        const pickedToCat = appData.assetCategories.find(c => c.id === pickedTo?.categoryId);
+        document.getElementById('recToAssetSummary').textContent = pickedTo
+          ? `${pickedToCat ? pickedToCat.name + ' · ' : ''}${pickedTo.name}`
+          : '선택 안 됨';
+
+        renderFolderAssetPicker(
+          'recToAssetFolderRow',
+          'recToAssetGrid',
+          draft.toAssetId,
+          (id) => { draft.toAssetId = id; },
+          'none'
+        );
+      }
     }
 
     function openManageModal() {
@@ -2892,11 +3361,11 @@
           </div>
 
           <div class="card" style="padding:14px;">
-            <h3 class="card-title" style="margin-bottom:6px;">샘플 데이터 초기화</h3>
+            <h3 class="card-title" style="margin-bottom:6px;">데이터 초기화</h3>
             <p class="muted-text" style="font-size:13px; margin:0 0 12px;">
-              테스트용 기본 예시 데이터(급여, 식비, 교통비, 주거래 은행 등)로 앱을 되돌립니다.
+              저장된 모든 거래 내역과 자산, 카테고리를 비우고 깨끗한 빈 상태로 되돌립니다.
             </p>
-            <button type="button" class="btn btn-danger btn-block" id="btnResetSample">기본 샘플 데이터로 초기화</button>
+            <button type="button" class="btn btn-danger btn-block" id="btnResetSample">모든 데이터 초기화</button>
           </div>
         </div>
       `;
@@ -2909,14 +3378,20 @@
       });
       document.getElementById('btnResetSample').addEventListener('click', () => {
         openConfirm(
-          '샘플 데이터 초기화',
-          '기존 데이터가 모두 삭제되고 기본 예시 데이터로 대체됩니다. 계속하시겠습니까?',
+          '데이터 초기화',
+          '기존 데이터가 모두 삭제되고 빈 상태로 초기화됩니다. 필요한 경우 먼저 JSON 백업을 해두세요. 계속하시겠습니까?',
           '초기화',
           () => {
-            appData = createSampleData();
+            try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+            appData = createEmptyData();
+            uiState.filterType = 'all';
+            uiState.filterCategory = 'all';
+            uiState.searchQuery = '';
+            uiState.assetEditId = null;
             saveData();
             renderAll();
-            showToast('기본 샘플 데이터로 초기화했습니다.');
+            renderManageContent();
+            showToast('모든 데이터를 초기화했습니다.');
           }
         );
       });
@@ -2972,11 +3447,37 @@
         uiState.recordDraft.type = 'expense';
         syncRecordModalUI();
       });
+	  document.getElementById('recTypeTransfer').addEventListener('click', () => {
+        uiState.recordDraft.type = 'transfer';
+        syncRecordModalUI();
+      });
       document.getElementById('recDate').addEventListener('change', (e) => {
         uiState.recordDraft.date = e.target.value;
       });
       document.getElementById('recMemo').addEventListener('input', (e) => {
         uiState.recordDraft.memo = e.target.value;
+      });
+	  
+	  // 아코디언 헤더 박스 클릭 시 열기/접기 토글
+      document.getElementById('accAmountToggle').addEventListener('click', () => {
+        uiState.recordStep = uiState.recordStep === 'amount' ? 'none' : 'amount';
+        syncRecordModalUI();
+      });
+      document.getElementById('btnConfirmAmount').addEventListener('click', () => {
+        uiState.recordStep = uiState.recordDraft.type === 'transfer' ? 'asset' : 'category';
+        syncRecordModalUI();
+      });
+      document.getElementById('accCategoryToggle').addEventListener('click', () => {
+        uiState.recordStep = uiState.recordStep === 'category' ? 'none' : 'category';
+        syncRecordModalUI();
+      });
+      document.getElementById('accAssetToggle').addEventListener('click', () => {
+        uiState.recordStep = uiState.recordStep === 'asset' ? 'none' : 'asset';
+        syncRecordModalUI();
+      });
+      document.getElementById('accToAssetToggle').addEventListener('click', () => {
+        uiState.recordStep = uiState.recordStep === 'toAsset' ? 'none' : 'toAsset';
+        syncRecordModalUI();
       });
 
       document.querySelectorAll('[data-chip]').forEach(btn => {
@@ -3002,8 +3503,8 @@
           const draft = uiState.recordDraft;
           if (key === 'back') {
             draft.amountStr = draft.amountStr.length > 1 ? draft.amountStr.slice(0, -1) : '0';
-          } else if (key === '000') {
-            if (draft.amountStr !== '0' && draft.amountStr.length < 10) draft.amountStr += '000';
+          } else if (key === '00') {
+            if (draft.amountStr !== '0' && draft.amountStr.length < 11) draft.amountStr += '00';
           } else {
             if (draft.amountStr === '0') draft.amountStr = key;
             else if (draft.amountStr.length < 12) draft.amountStr += key;
@@ -3023,12 +3524,17 @@
           showToast('날짜를 선택해 주세요.');
           return;
         }
+        if (draft.type === 'transfer' && draft.assetId === draft.toAssetId) {
+          showToast('보내는 자산과 받는 자산을 다르게 선택해 주세요.');
+          return;
+        }
         saveTransaction({
           type: draft.type,
           date: draft.date,
           amount,
-          categoryId: draft.categoryId,
+          categoryId: draft.type === 'transfer' ? '' : draft.categoryId,
           assetId: draft.assetId,
+          toAssetId: draft.type === 'transfer' ? draft.toAssetId : undefined,
           memo: draft.memo.trim()
         }, draft.editId);
         closeRecordModal();
