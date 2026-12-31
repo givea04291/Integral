@@ -105,6 +105,12 @@
       border: none;
       background: none;
       padding: 0;
+      touch-action: manipulation;
+    }
+
+    [role="button"],
+    .ledger-summary-card {
+      touch-action: manipulation;
     }
 
     .tabular {
@@ -552,17 +558,6 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 4px;
-      touch-action: pan-y;
-      user-select: none;
-      -webkit-user-select: none;
-      }
-    @media (hover: hover) and (pointer: fine) {
-      .period-nav {
-        cursor: grab;
-      }
-      .period-nav:active {
-        cursor: grabbing;
-      }
     }
 
     .period-nav-btn {
@@ -580,10 +575,27 @@
     }
 
     .period-label {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 15px;
       font-weight: 800;
       color: var(--text-primary);
       text-align: center;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .period-label {
+        cursor: grab;
+      }
+      .period-label:active {
+        cursor: grabbing;
+      }
     }
 
     .summary-net-label {
@@ -652,6 +664,10 @@
       display: none;
     }
 
+    .date-group.is-sorting {
+      border-color: var(--bg-dark);
+    }
+
     .tx-order-wrap {
       display: flex;
       align-items: center;
@@ -660,45 +676,31 @@
     }
 
     .tx-order-wrap:last-child { border-bottom: none; }
-    .tx-order-wrap .tx-row { border-bottom: none; flex: 1; min-width: 0; padding-right: 8px; }
-
-    .tx-order-btns {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      padding: 0 8px 0 2px;
-      flex-shrink: 0;
-    }
-
-    .tx-order-btn {
-      width: 24px;
-      height: 20px;
-      border-radius: 6px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 9px;
-      line-height: 1;
-      color: var(--text-muted);
-      background: transparent;
-    }
-
-    .tx-order-btn:active:not(:disabled) {
-      background: var(--bg-subtle);
-      color: var(--text-primary);
-    }
-
-    .tx-order-btn:disabled {
-      opacity: 0.22;
+    .tx-order-wrap .tx-row {
+      border-bottom: none;
+      flex: 1;
+      min-width: 0;
+      padding-right: 8px;
       cursor: default;
+      pointer-events: none;
+    }
+
+    .tx-order-wrap.dragging {
+      opacity: 0.94;
+      background: var(--bg-card);
+      box-shadow: var(--shadow-md);
+      position: relative;
+      z-index: 20;
+    }
+
+    .tx-order-wrap .drag-handle {
+      margin-right: 10px;
     }
 	
 	.date-sort-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg-card);
       color: var(--text-primary);
@@ -706,6 +708,7 @@
       align-items: center;
       justify-content: center;
       line-height: 1;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
     .date-sort-btn:active {
@@ -718,6 +721,12 @@
       border-color: var(--bg-dark);
     }
 
+    @media (min-width: 600px) {
+      #monthPickerModal .modal-sheet {
+        max-width: 380px;
+      }
+    }
+
     .month-picker-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -725,13 +734,21 @@
     }
 
     .month-picker-btn {
-      min-height: 44px;
+      position: relative;
+      min-height: 48px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--bg-card);
       font-size: 14px;
       font-weight: 700;
       color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .month-picker-btn.is-today-month {
+      border: 1.5px solid var(--bg-dark);
     }
 
     .month-picker-btn.active {
@@ -754,28 +771,9 @@
       gap: 6px;
     }
 
-    .today-chip {
-      min-height: 26px;
-      padding: 0 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-subtle);
-      color: var(--text-primary);
-      font-size: 11px;
-      font-weight: 700;
-      margin-left: 6px;
-      vertical-align: middle;
-      touch-action: manipulation;
-      cursor: pointer;
-    }
-
     .cal-mode-row button,
     .period-nav-btn {
       touch-action: manipulation;
-    }
-
-    .today-chip:active {
-      background: var(--border);
     }
 
     .ledger-list-toolbar {
@@ -834,13 +832,13 @@
     }
 
     .date-add-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg-card);
       color: var(--text-primary);
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       line-height: 1;
       display: inline-flex;
@@ -1098,7 +1096,8 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      min-width: 0;
     }
 
     .tx-cat-badge {
@@ -1109,12 +1108,16 @@
       background: var(--bg-subtle);
       color: var(--text-primary);
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .tx-asset-name {
       font-size: 12px;
       color: var(--text-muted);
       white-space: nowrap;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tx-memo {
@@ -1151,6 +1154,20 @@
       min-width: 0;
     }
 
+    .asset-manage-outline-btn {
+      min-height: 40px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .asset-manage-outline-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
     .asset-group-header {
       display: flex;
       align-items: center;
@@ -1159,6 +1176,12 @@
       padding: 12px 16px;
       background: var(--bg-subtle);
       border-bottom: 1px solid var(--border-light);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .asset-group-card.is-collapsed .asset-group-header {
+      border-bottom: none;
     }
 
     .asset-group-title {
@@ -1168,6 +1191,19 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      min-width: 0;
+    }
+
+    .asset-folder-chevron {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: var(--text-muted);
+      transition: transform 0.15s ease;
+    }
+
+    .asset-group-card:not(.is-collapsed) .asset-folder-chevron {
+      transform: rotate(90deg);
     }
 
     .asset-group-total {
@@ -1175,6 +1211,10 @@
       font-weight: 800;
       color: var(--text-primary);
       white-space: nowrap;
+    }
+	
+	.asset-group-total.expense-text {
+      color: #EF4444;
     }
 
     .asset-item {
@@ -1939,6 +1979,48 @@
       from { transform: translateX(-36px); opacity: 0; }
       to { transform: translateX(0); opacity: 1; }
     }
+	
+	.view-switch-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .view-switch-row .segmented {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .today-jump-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 60px;
+      height: 44px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .today-jump-chip:active {
+      background: var(--bg-subtle);
+      transform: scale(0.96);
+    }
+
+    .today-jump-chip.is-hidden {
+      opacity: 0.32;
+      pointer-events: none;
+      color: var(--text-muted);
+    }
   </style>
 </head>
 <body>
@@ -2297,7 +2379,7 @@
 
   <!-- 연/월 빠른 이동 모달 -->
   <div class="modal-backdrop" id="monthPickerModal" role="dialog" aria-modal="true" aria-labelledby="monthPickerTitle">
-    <div class="modal-sheet" style="max-width:340px;">
+    <div class="modal-sheet">
       <div class="modal-header">
         <button type="button" class="period-nav-btn" id="btnMpPrevYear" aria-label="이전 연도">
           <svg class="icon"><use href="#ico-prev"></use></svg>
@@ -2359,6 +2441,7 @@
       searchQuery: '',
       searchRenderLimit: 100,
       collapsedDates: [],
+      collapsedAssetFolders: [],
       ledgerView: 'list',          // 'list'(내역) | 'calendar'(캘린더)
       calendarMode: 'month',       // 'month'(월간) | 'year'(연간)
       selectedCalDate: formatDateYMD(new Date()),
@@ -2832,6 +2915,7 @@
 
     function shiftAnchorDate(mode, dir) {
       const d = new Date(uiState.anchorDate);
+      d.setDate(1);
       if (mode === 'year') d.setFullYear(d.getFullYear() + dir);
       else d.setMonth(d.getMonth() + dir);
       uiState.anchorDate = d;
@@ -2865,31 +2949,6 @@
      * - [SUB-07-3] 자산 탭 화면
      */
 	 
-	function bindInstantTap(btn, handler) {
-      if (!btn) return;
-      let touchMoved = false;
-      btn.addEventListener('touchstart', (e) => {
-        touchMoved = false;
-        e.stopPropagation();
-      }, { passive: true });
-      btn.addEventListener('touchmove', () => {
-        touchMoved = true;
-      }, { passive: true });
-      btn.addEventListener('touchend', (e) => {
-        e.stopPropagation();
-        if (touchMoved) return;
-        e.preventDefault();
-        handler(e);
-      });
-      btn.addEventListener('pointerdown', (e) => {
-        e.stopPropagation();
-      });
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        handler(e);
-      });
-    }
-	 
 	function bindHorizontalSwipe(el, onPrev, onNext, dragTarget = null) {
       if (!el) return;
       el.style.touchAction = 'pan-y';
@@ -2908,70 +2967,108 @@
         }, 190);
       };
 
-      const onPointerMove = (e) => {
-        if (!active || !dragTarget) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
+      const applyDrag = (dx, dy) => {
         if (!draggingX && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.1) {
           draggingX = true;
-          dragTarget.style.transition = 'none';
+          if (dragTarget) dragTarget.style.transition = 'none';
         }
-        if (draggingX) {
+        if (draggingX && dragTarget) {
           const offset = Math.max(-90, Math.min(90, dx * 0.65));
           dragTarget.style.transform = `translateX(${offset}px)`;
           dragTarget.style.opacity = String(Math.max(0.45, 1 - Math.abs(dx) / 180));
         }
       };
 
-      const finishSwipe = (clientX, clientY) => {
-        if (!active) return;
+      const finishSwipe = (dx, dy) => {
         const wasDragging = draggingX;
         active = false;
         draggingX = false;
-        const dx = clientX - startX;
-        const dy = clientY - startY;
         if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
           swiped = true;
-          if (dx > 0) onPrev();
-          else onNext();
-          setTimeout(() => { swiped = false; }, 120);
+          const goPrev = dx > 0;
+          if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+          }
+          requestAnimationFrame(() => {
+            if (goPrev) onPrev();
+            else onNext();
+          });
+          setTimeout(() => { swiped = false; }, 160);
         } else if (wasDragging) {
           resetTarget();
         }
       };
 
-      const cleanup = () => {
-        window.removeEventListener('pointermove', onPointerMove);
-        window.removeEventListener('pointerup', onPointerUp);
-        window.removeEventListener('pointercancel', onPointerCancel);
-      };
+      // --- 1) 모바일 터치 전용 (el 내부에서만 완결) ---
+      el.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        if (e.target.closest('input, select, textarea, .drag-handle')) return;
+        const t = e.touches[0];
+        startX = t.clientX;
+        startY = t.clientY;
+        active = true;
+        swiped = false;
+        draggingX = false;
+      }, { passive: true });
 
-      const onPointerUp = (e) => {
-        cleanup();
-        finishSwipe(e.clientX, e.clientY);
-      };
-      const onPointerCancel = () => {
-        cleanup();
+      el.addEventListener('touchmove', (e) => {
+        if (!active || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+        applyDrag(dx, dy);
+        if (draggingX && e.cancelable) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      el.addEventListener('touchend', (e) => {
+        if (!active) return;
+        const t = e.changedTouches && e.changedTouches[0];
+        if (!t) {
+          active = false;
+          draggingX = false;
+          resetTarget();
+          return;
+        }
+        finishSwipe(t.clientX - startX, t.clientY - startY);
+      }, { passive: true });
+
+      el.addEventListener('touchcancel', () => {
+        if (!active) return;
         active = false;
         draggingX = false;
         resetTarget();
+      }, { passive: true });
+
+      // --- 2) PC 마우스 전용 ---
+      const onMouseMove = (e) => {
+        if (!active) return;
+        applyDrag(e.clientX - startX, e.clientY - startY);
+      };
+      const cleanupMouse = () => {
+        window.removeEventListener('mousemove', onMouseMove);
+        window.removeEventListener('mouseup', onMouseUp);
+      };
+      const onMouseUp = (e) => {
+        cleanupMouse();
+        if (!active) return;
+        finishSwipe(e.clientX - startX, e.clientY - startY);
       };
 
-      el.addEventListener('pointerdown', (e) => {
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if (e.target.closest('input, select, textarea, .drag-handle, #btnGoToday, .period-nav-btn, .cal-mode-row')) return;
+      el.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        if (e.target.closest('input, select, textarea, .drag-handle')) return;
         startX = e.clientX;
         startY = e.clientY;
         active = true;
         swiped = false;
         draggingX = false;
-        window.addEventListener('pointermove', onPointerMove);
-        window.addEventListener('pointerup', onPointerUp);
-        window.addEventListener('pointercancel', onPointerCancel);
+        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('mouseup', onMouseUp);
       });
 
       el.addEventListener('click', (e) => {
-        if (e.target.closest('#btnGoToday, .period-nav-btn, .cal-mode-row')) return;
         if (swiped) {
           e.preventDefault();
           e.stopPropagation();
@@ -2981,14 +3078,11 @@
 
 	function buildTxOrderRowHTML(tx, date, idx, total, isSorting) {
       if (!isSorting) return buildTxRowHTML(tx);
-      const isFirst = idx === 0;
-      const isLast = idx === total - 1;
       return `
         <div class="tx-order-wrap" data-tx-id="${esc(tx.id)}">
           ${buildTxRowHTML(tx)}
-          <div class="tx-order-btns">
-            <button type="button" class="tx-order-btn" data-move-tx="${esc(tx.id)}" data-move-date="${esc(date)}" data-move-dir="-1" aria-label="위로 이동" ${isFirst ? 'disabled' : ''}>▲</button>
-            <button type="button" class="tx-order-btn" data-move-tx="${esc(tx.id)}" data-move-date="${esc(date)}" data-move-dir="1" aria-label="아래로 이동" ${isLast ? 'disabled' : ''}>▼</button>
+          <div class="drag-handle" aria-label="드래그하여 순서 이동" title="드래그하여 순서 변경">
+            <span></span><span></span><span></span>
           </div>
         </div>
       `;
@@ -3007,20 +3101,11 @@
         });
       });
 
-      containerEl.querySelectorAll('[data-move-tx]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (btn.disabled) return;
-          const d = btn.dataset.moveDate;
-          const txId = btn.dataset.moveTx;
-          const dir = Number(btn.dataset.moveDir);
-          const groupEl = btn.closest('.date-group-items');
-          if (!groupEl) return;
+      containerEl.querySelectorAll('.date-group-items').forEach(groupEl => {
+        const d = groupEl.dataset.sortDate;
+        if (!d) return;
+        enableDragSort(groupEl, '.tx-order-wrap', () => {
           const ids = [...groupEl.querySelectorAll(':scope > .tx-order-wrap')].map(el => el.dataset.txId);
-          const idx = ids.indexOf(txId);
-          const targetIdx = idx + dir;
-          if (idx === -1 || targetIdx < 0 || targetIdx >= ids.length) return;
-          [ids[idx], ids[targetIdx]] = [ids[targetIdx], ids[idx]];
           reorderTransactionsInDate(d, ids);
           onUpdate();
         });
@@ -3057,10 +3142,14 @@
       const gridEl = document.getElementById('monthPickerGrid');
       const curY = uiState.anchorDate.getFullYear();
       const curM = uiState.anchorDate.getMonth();
+      const now = new Date();
+      const todayY = now.getFullYear();
+      const todayM = now.getMonth();
       titleEl.textContent = `${uiState.pickerYear}년`;
       gridEl.innerHTML = Array.from({ length: 12 }, (_, m) => {
         const isActive = uiState.pickerYear === curY && m === curM;
-        return `<button type="button" class="month-picker-btn ${isActive ? 'active' : ''}" data-mp-month="${m}">${m + 1}월</button>`;
+        const isTodayMonth = uiState.pickerYear === todayY && m === todayM;
+        return `<button type="button" class="month-picker-btn ${isActive ? 'active' : ''} ${isTodayMonth ? 'is-today-month' : ''}" data-mp-month="${m}">${m + 1}월</button>`;
       }).join('');
       gridEl.querySelectorAll('[data-mp-month]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3166,13 +3255,13 @@
               buildTxOrderRowHTML(tx, date, idx, items.length, isSorting)
             ).join('') + `</div>`;
             return `
-              <div class="date-group">
+              <div class="date-group ${isSorting ? 'is-sorting' : ''}">
                 <div class="date-group-header" data-toggle-date="${esc(date)}" style="cursor:pointer;">
                   <div class="date-header-left">
-                    <span>${isCollapsed ? '▸' : '▾'}</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; transition:transform 0.15s ease; transform:${isCollapsed ? 'rotate(0deg)' : 'rotate(90deg)'};"><path d="m9 6 6 6-6 6"/></svg>
                     <span>${date} (${getWeekdayKo(date)})</span>
-                    <button type="button" class="date-add-btn" data-add-date="${esc(date)}" title="${esc(date)}에 기록 추가" aria-label="${esc(date)}에 기록 추가"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-                    <button type="button" class="date-sort-btn ${isSorting ? 'active' : ''}" data-toggle-sort-date="${esc(date)}" title="순서 변경" aria-label="순서 변경"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v12m0 0-3-3m3 3 3-3M16 18V6m0 0-3 3m3-3 3 3"/></svg></button>
+                    <button type="button" class="date-add-btn" data-add-date="${esc(date)}" title="${esc(date)}에 기록 추가" aria-label="${esc(date)}에 기록 추가"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+                    <button type="button" class="date-sort-btn ${isSorting ? 'active' : ''}" data-toggle-sort-date="${esc(date)}" title="${isSorting ? '정렬 완료' : '순서 변경'}" aria-label="${isSorting ? '정렬 완료' : '순서 변경'}">${isSorting ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v12m0 0-3-3m3 3 3-3M16 18V6m0 0-3 3m3-3 3 3"/></svg>'}</button>
                   </div>
                   <div class="date-header-right">
                     <span class="tabular ${dailyNet > 0 ? 'income-text' : dailyNet < 0 ? 'expense-text' : 'transfer-text'}">${formatKRW(dailyNet, true)}</span>
@@ -3235,10 +3324,32 @@
       });
 
       listCol.querySelectorAll('[data-edit-tx]').forEach(btn => {
-        btn.addEventListener('click', () => openRecordModal(btn.dataset.editTx));
+        btn.addEventListener('click', () => {
+          if (btn.closest('.tx-order-wrap')) return;
+          openRecordModal(btn.dataset.editTx);
+        });
       });
 	  
 	  bindTxOrderEvents(listCol, () => updateLedgerListOnly());
+    }
+
+	function getTodayJumpHTML(mode = 'month') {
+      const now = new Date();
+      const anchor = uiState.anchorDate;
+      const isCurrent = mode === 'year'
+        ? anchor.getFullYear() === now.getFullYear()
+        : anchor.getFullYear() === now.getFullYear() && anchor.getMonth() === now.getMonth();
+      const dayNum = now.getDate();
+
+      return `
+        <button type="button" class="today-jump-chip tabular ${isCurrent ? 'is-hidden' : ''}" id="todayJumpBtn" aria-label="오늘(${dayNum}일)로 이동" ${isCurrent ? 'aria-hidden="true" tabindex="-1"' : ''}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span>${dayNum}</span>
+        </button>
+      `;
     }
 
     function renderLedgerTab() {
@@ -3247,7 +3358,6 @@
       const activePeriodMode = (isCalendar && uiState.calendarMode === 'year') ? 'year' : 'month';
       const { start, end, label } = getPeriodRange(activePeriodMode, uiState.anchorDate);
       const todayYMD = formatDateYMD(new Date());
-      const isCurrentPeriod = todayYMD >= start && todayYMD <= end;
 
       let periodIn = 0, periodOut = 0;
       appData.transactions.forEach(tx => {
@@ -3312,12 +3422,12 @@
 
           const isCalSorting = uiState.sortingDates.includes(selDate);
           const selDetailHTML = `
-            <div class="date-group">
+            <div class="date-group ${isCalSorting ? 'is-sorting' : ''}">
               <div class="date-group-header">
                 <div class="date-header-left">
                   <span>${selDate} (${getWeekdayKo(selDate)})</span>
-                  <button type="button" class="date-add-btn" data-add-date="${esc(selDate)}" title="${esc(selDate)}에 기록 추가" aria-label="${esc(selDate)}에 기록 추가"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-                  <button type="button" class="date-sort-btn ${isCalSorting ? 'active' : ''}" data-toggle-sort-date="${esc(selDate)}" title="순서 변경" aria-label="순서 변경"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v12m0 0-3-3m3 3 3-3M16 18V6m0 0-3 3m3-3 3 3"/></svg></button>
+                  <button type="button" class="date-add-btn" data-add-date="${esc(selDate)}" title="${esc(selDate)}에 기록 추가" aria-label="${esc(selDate)}에 기록 추가"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+                  <button type="button" class="date-sort-btn ${isCalSorting ? 'active' : ''}" data-toggle-sort-date="${esc(selDate)}" title="${isCalSorting ? '정렬 완료' : '순서 변경'}" aria-label="${isCalSorting ? '정렬 완료' : '순서 변경'}">${isCalSorting ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v12m0 0-3-3m3 3 3-3M16 18V6m0 0-3 3m3-3 3 3"/></svg>'}</button>
                 </div>
                 <div class="date-header-right">
                   <span class="tabular ${selNet > 0 ? 'income-text' : selNet < 0 ? 'expense-text' : 'transfer-text'}">${formatKRW(selNet, true)}</span>
@@ -3404,9 +3514,12 @@
         <div class="ledger-grid">
           <div class="ledger-side">
             <div class="period-bar">
-              <div class="segmented two-col" role="group" aria-label="보기 방식">
-                <button type="button" data-lview="list" class="${!isCalendar ? 'active' : ''}">내역</button>
-                <button type="button" data-lview="calendar" class="${isCalendar ? 'active' : ''}">캘린더</button>
+              <div class="view-switch-row">
+                <div class="segmented two-col" role="group" aria-label="보기 방식">
+                  <button type="button" data-lview="list" class="${!isCalendar ? 'active' : ''}">내역</button>
+                  <button type="button" data-lview="calendar" class="${isCalendar ? 'active' : ''}">캘린더</button>
+                </div>
+                ${getTodayJumpHTML(activePeriodMode)}
               </div>
               <div class="period-nav">
                 <button type="button" class="period-nav-btn" id="btnPrevPeriod" aria-label="이전 기간">
@@ -3414,7 +3527,6 @@
                 </button>
                 <div class="period-label tabular">
                   <button type="button" id="periodLabelBtn" style="font-weight:800; color:var(--text-primary);" title="클릭하여 연간 캘린더 보기">${esc(label)}</button>
-                  ${isCurrentPeriod ? '' : `<button type="button" class="today-chip" id="btnGoToday">오늘</button>`}
                 </div>
                 <button type="button" class="period-nav-btn" id="btnNextPeriod" aria-label="다음 기간">
                   <svg class="icon"><use href="#ico-next"></use></svg>
@@ -3465,7 +3577,7 @@
       });
 
       el.querySelectorAll('[data-cmode]').forEach(btn => {
-        bindInstantTap(btn, () => {
+        btn.addEventListener('click', () => {
           uiState.calendarMode = btn.dataset.cmode;
           renderLedgerTab();
         });
@@ -3487,7 +3599,15 @@
           openMonthPickerModal();
         });
       }
-
+      const todayJumpBtn = document.getElementById('todayJumpBtn');
+      if (todayJumpBtn && !todayJumpBtn.classList.contains('is-hidden')) {
+        todayJumpBtn.addEventListener('click', () => {
+          const now = new Date();
+          uiState.anchorDate = new Date(now.getFullYear(), now.getMonth(), 1);
+          uiState.selectedCalDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+          renderLedgerTab();
+        });
+      }
       const summaryCardEl = document.getElementById('ledgerSummaryCard');
       if (summaryCardEl) {
         summaryCardEl.addEventListener('click', () => {
@@ -3499,9 +3619,9 @@
       const slideClass = uiState.slideDir === 'next' ? 'slide-in-next' : uiState.slideDir === 'prev' ? 'slide-in-prev' : '';
       uiState.slideDir = null;
 
-      const periodNavEl = el.querySelector('.period-nav');
+      const periodLabelEl = el.querySelector('.period-label');
       const periodLabelBtnEl = el.querySelector('#periodLabelBtn');
-      if (periodNavEl) periodNavEl.classList.add('slide-host');
+      if (periodLabelEl) periodLabelEl.classList.add('slide-host');
       if (periodLabelBtnEl && slideClass) {
         periodLabelBtnEl.style.display = 'inline-block';
         periodLabelBtnEl.classList.add(slideClass);
@@ -3514,7 +3634,7 @@
       };
 
       bindHorizontalSwipe(
-        periodNavEl,
+        periodLabelEl,
         () => movePeriodWithSlide(-1),
         () => movePeriodWithSlide(1),
         periodLabelBtnEl
@@ -3530,14 +3650,6 @@
           () => movePeriodWithSlide(1),
           calBodyEl
         );
-      }
-      const goTodayBtn = document.getElementById('btnGoToday');
-      if (goTodayBtn) {
-        bindInstantTap(goTodayBtn, () => {
-          uiState.anchorDate = new Date();
-          uiState.selectedCalDate = formatDateYMD(new Date());
-          renderLedgerTab();
-        });
       }
 
       if (!isCalendar) {
@@ -3592,7 +3704,10 @@
           });
         });
         el.querySelectorAll('[data-edit-tx]').forEach(btn => {
-          btn.addEventListener('click', () => openRecordModal(btn.dataset.editTx));
+          btn.addEventListener('click', () => {
+            if (btn.closest('.tx-order-wrap')) return;
+            openRecordModal(btn.dataset.editTx);
+          });
         });
         bindTxOrderEvents(el, () => renderLedgerTab());
       }
@@ -3789,7 +3904,8 @@
       const groupsHTML = appData.assetCategories.map(cat => {
         const items = appData.assets.filter(a => a.categoryId === cat.id);
         const catTotal = items.reduce((s, a) => s + (Number(a.balance) || 0), 0);
-        const itemsHTML = items.length === 0
+        const isCollapsed = uiState.collapsedAssetFolders.includes(cat.id);
+        const itemsHTML = isCollapsed ? '' : (items.length === 0
           ? `<div style="padding:14px 16px; font-size:13px; color:var(--text-muted);">등록된 자산 항목이 없습니다.</div>`
           : items.map(a => {
               const isAvailable = !a.isHidden;
@@ -3813,12 +3929,13 @@
                 </div>
               </div>
             `;
-            }).join('');
+            }).join(''));
 
         return `
-          <div class="asset-group-card">
-            <div class="asset-group-header">
+          <div class="asset-group-card ${isCollapsed ? 'is-collapsed' : ''}">
+            <div class="asset-group-header" data-toggle-asset-folder="${esc(cat.id)}" role="button" aria-expanded="${!isCollapsed}">
               <span class="asset-group-title">
+                <svg class="asset-folder-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
                 <svg class="icon-sm" style="color:var(--text-muted);"><use href="#ico-folder"></use></svg>
                 <span>${esc(cat.name)}</span>
               </span>
@@ -3847,7 +3964,7 @@
           </div>
 
           <div>
-            <button type="button" class="btn btn-dark btn-block" id="btnManageAssetsFromTab">순서 / 카테고리 관리</button>
+            <button type="button" class="btn btn-block asset-manage-outline-btn" id="btnManageAssetsFromTab">순서 / 카테고리 관리</button>
           </div>
 
           <div class="assets-grid">${groupsHTML}</div>
@@ -3857,6 +3974,16 @@
       document.getElementById('btnManageAssetsFromTab').addEventListener('click', () => {
         uiState.manageTab = 'assets';
         openManageModal();
+      });
+
+      el.querySelectorAll('[data-toggle-asset-folder]').forEach(header => {
+        header.addEventListener('click', () => {
+          const id = header.dataset.toggleAssetFolder;
+          const idx = uiState.collapsedAssetFolders.indexOf(id);
+          if (idx === -1) uiState.collapsedAssetFolders.push(id);
+          else uiState.collapsedAssetFolders.splice(idx, 1);
+          renderAssetsTab();
+        });
       });
       el.querySelectorAll('[data-edit-asset]').forEach(btn => {
         btn.addEventListener('click', () => openAssetEditModal(btn.dataset.editAsset));
