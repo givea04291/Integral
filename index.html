@@ -320,6 +320,18 @@
       transform: scale(0.96);
     }
 
+	.icon-btn.ghost {
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      color: var(--text-primary);
+    }
+
+    .icon-btn.ghost:active {
+      background: transparent;
+      transform: scale(0.94);
+    }
+
     /* 하단 고정 탭 바 (모바일 전용) */
     .bottom-nav {
       position: fixed;
@@ -666,6 +678,17 @@
 
     .date-group.is-sorting {
       border-color: var(--bg-dark);
+      position: relative;
+      z-index: 60;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .sort-dim-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(17, 19, 21, 0.5);
+      animation: fadeIn 0.14s ease;
     }
 
     .tx-order-wrap {
@@ -688,7 +711,9 @@
     .tx-order-wrap.dragging {
       opacity: 0.94;
       background: var(--bg-card);
-      box-shadow: var(--shadow-md);
+      border-radius: var(--radius-sm);
+      border-bottom-color: transparent;
+      box-shadow: 0 0 0 1.5px var(--bg-dark), var(--shadow-md);
       position: relative;
       z-index: 20;
     }
@@ -698,27 +723,89 @@
     }
 	
 	.date-sort-btn {
-      width: 30px;
       height: 30px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-primary);
+      min-width: 30px;
+      padding: 0;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 3px;
+      flex-shrink: 0;
       line-height: 1;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .date-sort-btn:hover {
+        background: rgba(17, 19, 21, 0.06);
+        color: var(--text-primary);
+      }
     }
 
     .date-sort-btn:active {
-      background: var(--border);
+      background: rgba(17, 19, 21, 0.1);
+      transform: scale(0.92);
+    }
+
+    .date-sort-btn .sort-label {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
     }
 
     .date-sort-btn.active {
       background: var(--bg-dark);
       color: #FFFFFF;
-      border-color: var(--bg-dark);
+      padding: 0 10px 0 8px;
+    }
+
+    .date-sort-btn.active.animate-in {
+      animation: sortPillExpand 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .date-sort-btn.active.animate-in .sort-label {
+      animation: sortLabelReveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .date-sort-btn.active:hover {
+      background: #272B30;
+      color: #FFFFFF;
+    }
+
+    .date-group.is-sorting .date-add-btn {
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    @keyframes sortPillExpand {
+      from {
+        padding: 0 8px;
+        opacity: 0.75;
+        transform: scale(0.9);
+      }
+      to {
+        padding: 0 10px 0 8px;
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes sortLabelReveal {
+      from {
+        max-width: 0;
+        opacity: 0;
+      }
+      to {
+        max-width: 34px;
+        opacity: 1;
+      }
     }
 
     @media (min-width: 600px) {
@@ -834,20 +921,29 @@
     .date-add-btn {
       width: 30px;
       height: 30px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-primary);
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
       font-size: 16px;
       font-weight: 700;
       line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: background 0.18s ease, color 0.18s ease, opacity 0.18s ease, transform 0.12s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .date-add-btn:hover {
+        background: rgba(17, 19, 21, 0.06);
+        color: var(--text-primary);
+      }
     }
 
     .date-add-btn:active {
-      background: var(--border);
+      background: rgba(17, 19, 21, 0.1);
+      transform: scale(0.92);
     }
 
 	/* --- 캘린더 뷰 (월간/연간) --- */
@@ -1218,22 +1314,62 @@
     }
 
     .asset-item {
-      padding: 14px 16px;
+      width: 100%;
+      padding: 15px 16px;
       border-bottom: 1px solid var(--border-light);
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       min-width: 0;
+      text-align: left;
+      cursor: pointer;
+      background: var(--bg-card);
+      transition: background 0.12s ease;
     }
 
     .asset-item:last-child { border-bottom: none; }
+    .asset-item:hover { background: #FAFAFA; }
+    .asset-item:active { background: var(--bg-subtle); }
 
-    .asset-item-top {
+    .asset-item-left {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
+      align-items: center;
+      gap: 9px;
       min-width: 0;
+      flex: 1;
+    }
+
+    .asset-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      background: #9CA3AF;
+    }
+
+    .asset-status-dot.available {
+      background: var(--accent-income);
+    }
+
+    .asset-status-dot.available-bright {
+      background: #4ADE80;
+    }
+
+    .asset-dot-pair {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .asset-dot-pair .asset-status-dot {
+      width: 9px;
+      height: 9px;
+      border: 1.5px solid var(--bg-dark);
+    }
+
+    .asset-dot-pair .asset-status-dot + .asset-status-dot {
+      margin-left: -3px;
     }
 
     .asset-name {
@@ -1247,13 +1383,6 @@
       font-weight: 800;
       white-space: nowrap;
       flex-shrink: 0;
-    }
-
-    .asset-actions {
-      display: flex;
-      gap: 6px;
-      justify-content: flex-end;
-      flex-wrap: wrap;
     }
 
     .mini-btn {
@@ -1447,6 +1576,16 @@
       animation: fadeIn 0.16s ease;
     }
 
+    #confirmModal {
+      align-items: center;
+      padding: 20px;
+    }
+
+    #confirmModal .modal-sheet {
+      border-radius: 22px;
+      animation: fadeIn 0.16s ease;
+    }
+
     @media (min-width: 600px) {
       .modal-backdrop {
         align-items: center;
@@ -1473,15 +1612,12 @@
     }
 
     @media (min-width: 600px) {
+      .modal-sheet {
+        border-radius: 22px;
+      }
       #manageModal .modal-sheet {
         height: 640px;
         max-height: 85vh;
-      }
-    }
-
-    @media (min-width: 600px) {
-      .modal-sheet {
-        border-radius: 22px;
       }
     }
 
@@ -1556,26 +1692,6 @@
 
     .transfer-text { color: #6B7280; }
 
-    .amount-display-box {
-      background: var(--bg-subtle);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .amount-display-val {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      flex: 1;
-      text-align: right;
-      min-width: 0;
-      word-break: break-all;
-    }
-
     .quick-chips {
       display: flex;
       gap: 6px;
@@ -1585,7 +1701,7 @@
 
     .chip-btn {
       min-height: 36px;
-      padding: 0 11px;
+      padding: 0 15px;
       border-radius: 999px;
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -1594,6 +1710,19 @@
       color: var(--text-secondary);
       white-space: nowrap;
       flex-shrink: 0;
+    }
+
+	.chip-btn.clear-chip {
+      margin-left: auto;
+      padding: 0 14px;
+      background: var(--bg-subtle);
+      color: #374151;
+      border-color: #D1D5DB;
+    }
+
+    .chip-btn.clear-chip:active {
+      background: #E5E7EB;
+      transform: scale(0.96);
     }
 
     .keypad {
@@ -1836,11 +1965,23 @@
 
     .drag-handle span {
       display: block;
-      width: 15px;
-      height: 1.8px;
+      width: 14px;
+      height: 1.5px;
       border-radius: 2px;
       background: currentColor;
       pointer-events: none;
+    }
+
+    .drag-handle span:nth-child(3) {
+      display: none;
+    }
+
+    .folder-drag-handle {
+      color: #6B7280;
+    }
+
+    .folder-drag-handle:hover {
+      color: var(--text-primary);
     }
 	
 	.icon-action-btn {
@@ -1995,18 +2136,14 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      min-width: 60px;
+      width: 44px;
       height: 44px;
-      padding: 0 11px;
+      padding: 0;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--bg-card);
-      font-size: 13px;
-      font-weight: 800;
       color: var(--text-primary);
       cursor: pointer;
-      white-space: nowrap;
       flex-shrink: 0;
       transition: opacity 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
     }
@@ -2071,8 +2208,13 @@
       <path d="M12 20h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
-	<symbol id="ico-folder" viewBox="0 0 24 24">
-      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+	<symbol id="ico-more" viewBox="0 0 24 24">
+      <circle cx="5" cy="12" r="1.8" fill="currentColor"/>
+      <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+      <circle cx="19" cy="12" r="1.8" fill="currentColor"/>
+    </symbol>
+    <symbol id="ico-folder" viewBox="0 0 24 24">
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
     </symbol>
   </svg>
 
@@ -2141,8 +2283,8 @@
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="icon-btn" id="btnOpenManageMobile" aria-label="설정 및 백업">
-          <svg class="icon"><use href="#ico-settings"></use></svg>
+        <button type="button" class="icon-btn ghost" id="btnOpenManageMobile" aria-label="설정 및 백업">
+          <svg class="icon"><use href="#ico-more"></use></svg>
         </button>
       </div>
     </header>
@@ -2210,7 +2352,7 @@
               <button type="button" class="chip-btn" data-chip="+1000">+1천</button>
               <button type="button" class="chip-btn" data-chip="+10000">+1만</button>
               <button type="button" class="chip-btn" data-chip="+100000">+10만</button>
-              <button type="button" class="chip-btn" data-chip="clear">C</button>
+              <button type="button" class="chip-btn clear-chip" data-chip="clear">초기화</button>
             </div>
             <div class="keypad" aria-label="숫자 키패드">
               <button type="button" class="key-btn" data-key="1">1</button>
@@ -2329,6 +2471,19 @@
           <label class="field-label" for="assetBalanceInput">현재 잔액 (원, 부채/카드는 음수 가능)</label>
           <input type="number" id="assetBalanceInput" class="input tabular" step="1" placeholder="0" />
         </div>
+        <div class="field-group">
+          <span class="field-label">자산 분류</span>
+          <label class="asset-toggle-wrap on" id="assetAvailableWrap" style="justify-content:space-between; width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-subtle);">
+            <span style="display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:700;">
+              <span class="asset-status-dot available" id="assetAvailableDot"></span>
+              <span id="assetAvailableLabel">가용 자산 (실사용 가능)</span>
+            </span>
+            <span class="toggle-switch">
+              <input type="checkbox" id="assetAvailableToggle" checked />
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+        </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-danger hidden" id="btnDeleteAssetInModal" style="flex:0.45;">삭제</button>
@@ -2400,6 +2555,7 @@
   </div>
 
   <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+  <div class="sort-dim-backdrop hidden" id="sortDimBackdrop" aria-label="정렬 완료"></div>
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <script>
@@ -2448,12 +2604,15 @@
       manageTab: 'expenseCat',
       statsMode: 'month',
 	  summaryCompact: false,
+      assetsSummaryCompact: false,
       pickerYear: new Date().getFullYear(),
 	  sortingDates: [],
+	  justActivatedSortDate: null,
 	  slideDir: null, // 'prev' | 'next' | null
       recordDraft: { editId: null, type: 'expense', date: '', amountStr: '0', categoryId: '', assetId: '', toAssetId: '', memo: '' },
 	  recordStep: 'amount', // 'amount' | 'category' | 'asset' | 'toAsset' | 'none'
       assetEditId: null,
+      catEditDraft: null,
       confirmCallback: null
     };
 
@@ -2567,8 +2726,14 @@
         const parsed = JSON.parse(raw);
         if (validateBackupData(parsed)) {
           appData = parsed;
-          appData.assets.forEach(a => { delete a.memo; });
-          saveData();
+          let cleaned = false;
+          appData.assets.forEach(a => {
+            if ('memo' in a) {
+              delete a.memo;
+              cleaned = true;
+            }
+          });
+          if (cleaned) saveData();
         } else {
           appData = createEmptyData();
           saveData();
@@ -2637,7 +2802,13 @@
               uiState.filterType = 'all';
               uiState.filterAsset = 'all';
               uiState.searchQuery = '';
+              uiState.searchRenderLimit = 100;
+              uiState.collapsedDates = [];
+              uiState.collapsedAssetFolders = [];
+              uiState.sortingDates = [];
+              uiState.selectedCalDate = formatDateYMD(new Date());
               uiState.assetEditId = null;
+              uiState.catEditDraft = null;
 
               // 4. 새 데이터만 저장 및 화면 다시 그리기
               saveData();
@@ -2737,45 +2908,184 @@
     function enableDragSort(container, itemSelector, onReorder, handleSelector = '.drag-handle') {
       if (!container) return;
 
+      const getScrollParent = (node) => {
+        let el = node.parentElement;
+        while (el && el !== document.body && el !== document.documentElement) {
+          const style = getComputedStyle(el);
+          const overflowY = style.overflowY;
+          if ((overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight) {
+            return el;
+          }
+          el = el.parentElement;
+        }
+        return window;
+      };
+
       container.querySelectorAll(handleSelector).forEach(handle => {
         handle.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
           const item = handle.closest(itemSelector);
           if (!item || item.parentElement !== container) return;
 
           e.preventDefault();
-          handle.setPointerCapture(e.pointerId);
-
+          const activePointerId = e.pointerId;
           const startIndex = [...container.querySelectorAll(`:scope > ${itemSelector}`)].indexOf(item);
+          const scrollTarget = getScrollParent(container);
           let startY = e.clientY;
+          let lastClientY = e.clientY;
+          let currentDy = 0;
+          let finished = false;
+          let autoScrollRaf = null;
           item.classList.add('dragging');
 
-          const onMove = (ev) => {
-            item.style.transform = `translateY(${ev.clientY - startY}px) scale(1.01)`;
+          const getRelTop = (el) => (el.offsetParent === container ? el.offsetTop : el.offsetTop - container.offsetTop);
 
-            const siblings = [...container.querySelectorAll(`:scope > ${itemSelector}`)].filter(el => el !== item);
-            const target = siblings.find(sib => {
-              const box = sib.getBoundingClientRect();
-              return ev.clientY < box.top + box.height / 2;
+          const applyClampedTransform = (clientY) => {
+            const desiredDy = clientY - startY;
+            const itemBox = item.getBoundingClientRect();
+            const containerBox = container.getBoundingClientRect();
+            const naturalTop = itemBox.top - currentDy;
+            const naturalBottom = itemBox.bottom - currentDy;
+            const minDy = Math.min(0, containerBox.top - naturalTop);
+            const maxDy = Math.max(0, containerBox.bottom - naturalBottom);
+            const clampedDy = Math.max(minDy, Math.min(maxDy, desiredDy));
+            currentDy = clampedDy;
+            item.style.transform = `translateY(${clampedDy}px) scale(1.01)`;
+          };
+
+          const animateSiblings = (prevTops) => {
+            prevTops.forEach((oldTop, sib) => {
+              const newTop = getRelTop(sib);
+              const dy = oldTop - newTop;
+              if (Math.abs(dy) < 0.5) return;
+
+              clearTimeout(sib._flipTimer);
+              sib.style.transition = 'none';
+              sib.style.transform = `translateY(${dy}px)`;
+              void sib.offsetWidth; // 강제 리플로우로 프레임 병합 방지
+              sib.style.transition = 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)';
+              sib.style.transform = '';
+
+              const cleanup = () => {
+                sib.style.transition = '';
+                sib.removeEventListener('transitionend', cleanup);
+                clearTimeout(sib._flipTimer);
+              };
+              sib.addEventListener('transitionend', cleanup, { once: true });
+              sib._flipTimer = setTimeout(cleanup, 220);
+            });
+          };
+
+          const updateReorder = (clientY, deltaY) => {
+            applyClampedTransform(clientY);
+            if (deltaY === 0) return;
+
+            const allItems = [...container.querySelectorAll(`:scope > ${itemSelector}`)];
+            const curIdx = allItems.indexOf(item);
+            if (curIdx === -1) return;
+
+            const pointerRelY = clientY - container.getBoundingClientRect().top;
+            let moved = false;
+            const prevTops = new Map();
+            const beforeClientTop = item.getBoundingClientRect().top;
+
+            allItems.forEach(el => {
+              if (el !== item) prevTops.set(el, getRelTop(el));
             });
 
-            const needsMove = target ? item.nextElementSibling !== target : container.lastElementChild !== item;
-            if (needsMove) {
-              const beforeTop = item.getBoundingClientRect().top;
-              if (target) container.insertBefore(item, target);
-              else container.appendChild(item);
-              startY += (item.getBoundingClientRect().top - beforeTop);
-              item.style.transform = `translateY(${ev.clientY - startY}px) scale(1.01)`;
+            if (deltaY < 0) {
+              // 위로 드래그할 때는 위쪽 형제들과만 비교
+              let target = null;
+              for (let i = curIdx - 1; i >= 0; i--) {
+                const sib = allItems[i];
+                const center = getRelTop(sib) + sib.offsetHeight / 2;
+                if (pointerRelY < center) target = sib;
+                else break;
+              }
+              if (target) {
+                container.insertBefore(item, target);
+                moved = true;
+              }
+            } else {
+              // 아래로 드래그할 때는 아래쪽 형제들과만 비교
+              let targetAfter = null;
+              for (let i = curIdx + 1; i < allItems.length; i++) {
+                const sib = allItems[i];
+                const center = getRelTop(sib) + sib.offsetHeight / 2;
+                if (pointerRelY > center) targetAfter = sib;
+                else break;
+              }
+              if (targetAfter) {
+                container.insertBefore(item, targetAfter.nextElementSibling);
+                moved = true;
+              }
+            }
+
+            if (moved) {
+              startY += (item.getBoundingClientRect().top - beforeClientTop);
+              applyClampedTransform(clientY);
+              animateSiblings(prevTops);
             }
           };
 
-          const onUp = () => {
-            try { handle.releasePointerCapture(e.pointerId); } catch (_) {}
-            handle.removeEventListener('pointermove', onMove);
-            handle.removeEventListener('pointerup', onUp);
-            handle.removeEventListener('pointercancel', onUp);
+          const autoScrollTick = () => {
+            if (finished) return;
+            const edge = 56;
+            const maxSpeed = 12;
+            const isWin = scrollTarget === window;
+            const topBound = isWin ? 0 : scrollTarget.getBoundingClientRect().top;
+            const bottomBound = isWin ? window.innerHeight : scrollTarget.getBoundingClientRect().bottom;
+            const containerBox = container.getBoundingClientRect();
 
+            let speed = 0;
+            if (lastClientY < topBound + edge && containerBox.top < topBound) {
+              const ratio = Math.min(1, (topBound + edge - lastClientY) / edge);
+              speed = -Math.ceil(ratio * maxSpeed);
+            } else if (lastClientY > bottomBound - edge && containerBox.bottom > bottomBound) {
+              const ratio = Math.min(1, (lastClientY - (bottomBound - edge)) / edge);
+              speed = Math.ceil(ratio * maxSpeed);
+            }
+
+            if (speed !== 0) {
+              const prevScroll = isWin ? window.scrollY : scrollTarget.scrollTop;
+              if (isWin) window.scrollBy(0, speed);
+              else scrollTarget.scrollTop += speed;
+              const newScroll = isWin ? window.scrollY : scrollTarget.scrollTop;
+              const scrolled = newScroll - prevScroll;
+
+              if (scrolled !== 0) {
+                startY -= scrolled;
+                updateReorder(lastClientY, scrolled > 0 ? 1 : -1);
+              }
+            }
+
+            autoScrollRaf = requestAnimationFrame(autoScrollTick);
+          };
+
+          const onMove = (ev) => {
+            if (ev.pointerId !== activePointerId) return;
+            const deltaY = ev.clientY - lastClientY;
+            lastClientY = ev.clientY;
+            updateReorder(ev.clientY, deltaY);
+          };
+
+          const onUp = (ev) => {
+            if (finished) return;
+            if (ev && ev.type !== 'blur' && ev.pointerId !== activePointerId) return;
+            finished = true;
+
+            if (autoScrollRaf !== null) cancelAnimationFrame(autoScrollRaf);
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+            window.removeEventListener('blur', onUp);
+
+            container.querySelectorAll(`:scope > ${itemSelector}`).forEach(el => {
+              clearTimeout(el._flipTimer);
+              el.style.transition = '';
+              el.style.transform = '';
+            });
             item.classList.remove('dragging');
-            item.style.transform = '';
 
             const endIndex = [...container.querySelectorAll(`:scope > ${itemSelector}`)].indexOf(item);
             if (startIndex !== -1 && endIndex !== -1 && startIndex !== endIndex) {
@@ -2783,9 +3093,11 @@
             }
           };
 
-          handle.addEventListener('pointermove', onMove);
-          handle.addEventListener('pointerup', onUp);
-          handle.addEventListener('pointercancel', onUp);
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
+          window.addEventListener('blur', onUp);
+          autoScrollRaf = requestAnimationFrame(autoScrollTick);
         });
       });
     }
@@ -2856,6 +3168,7 @@
       }
       openConfirm('자산 삭제', '이 자산 항목을 삭제하시겠습니까? 기존 거래 내역은 "삭제된 자산"으로 유지됩니다.', '삭제', () => {
         appData.assets = appData.assets.filter(a => a.id !== assetId);
+        if (uiState.filterAsset === assetId) uiState.filterAsset = 'all';
         saveData();
         renderAll();
         renderManageContent();
@@ -2870,10 +3183,11 @@
           asset.categoryId = data.categoryId;
           asset.name = data.name;
           asset.balance = data.balance;
+          asset.isHidden = Boolean(data.isHidden);
         }
         showToast('자산 정보를 수정했습니다.');
       } else {
-        appData.assets.push({ id: uid('as'), ...data });
+        appData.assets.push({ id: uid('as'), ...data, isHidden: Boolean(data.isHidden) });
         showToast('새 자산을 추가했습니다.');
       }
       saveData();
@@ -2919,6 +3233,7 @@
       if (mode === 'year') d.setFullYear(d.getFullYear() + dir);
       else d.setMonth(d.getMonth() + dir);
       uiState.anchorDate = d;
+      uiState.sortingDates = [];
     }
 
     function getFilteredTransactions() {
@@ -3088,16 +3403,25 @@
       `;
     }
 
+    function syncSortBackdrop() {
+      const backdrop = document.getElementById('sortDimBackdrop');
+      if (!backdrop) return;
+      backdrop.classList.toggle('hidden', uiState.sortingDates.length === 0);
+    }
+
     function bindTxOrderEvents(containerEl, onUpdate) {
       if (!containerEl) return;
+      syncSortBackdrop();
       containerEl.querySelectorAll('[data-toggle-sort-date]').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           const d = btn.dataset.toggleSortDate;
-          const idx = uiState.sortingDates.indexOf(d);
-          if (idx === -1) uiState.sortingDates.push(d);
-          else uiState.sortingDates.splice(idx, 1);
+          const willActivate = !uiState.sortingDates.includes(d);
+          uiState.sortingDates = willActivate ? [d] : [];
+          uiState.justActivatedSortDate = willActivate ? d : null;
+          syncSortBackdrop();
           onUpdate();
+          uiState.justActivatedSortDate = null;
         });
       });
 
@@ -3107,9 +3431,25 @@
         enableDragSort(groupEl, '.tx-order-wrap', () => {
           const ids = [...groupEl.querySelectorAll(':scope > .tx-order-wrap')].map(el => el.dataset.txId);
           reorderTransactionsInDate(d, ids);
-          onUpdate();
         });
       });
+    }
+
+    function bindTxListActions(containerEl, onUpdate) {
+      if (!containerEl) return;
+      containerEl.querySelectorAll('[data-add-date]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openRecordModal(null, btn.dataset.addDate);
+        });
+      });
+      containerEl.querySelectorAll('[data-edit-tx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.closest('.tx-order-wrap')) return;
+          openRecordModal(btn.dataset.editTx);
+        });
+      });
+      bindTxOrderEvents(containerEl, onUpdate);
     }
 
     function reorderTransactionsInDate(date, txIdsInNewOrder) {
@@ -3154,6 +3494,10 @@
       gridEl.querySelectorAll('[data-mp-month]').forEach(btn => {
         btn.addEventListener('click', () => {
           uiState.anchorDate = new Date(uiState.pickerYear, Number(btn.dataset.mpMonth), 1);
+          uiState.sortingDates = [];
+          if (uiState.ledgerView === 'calendar' && uiState.calendarMode === 'year') {
+            uiState.calendarMode = 'month';
+          }
           closeMonthPickerModal();
           renderLedgerTab();
         });
@@ -3164,9 +3508,9 @@
       const availableStr = formatKRW(getAvailableAssets());
       document.getElementById('sidebarTotalAssets').textContent = availableStr;
       document.getElementById('mobileTotalAssets').textContent = availableStr;
-      renderLedgerTab();
-      renderStatsTab();
-      renderAssetsTab();
+      if (uiState.activeTab === 'ledger') renderLedgerTab();
+      else if (uiState.activeTab === 'stats') renderStatsTab();
+      else if (uiState.activeTab === 'assets') renderAssetsTab();
     }
 
     // --- [SUB-07-1] 가계부 탭 화면 (내역 | 캘린더) ---
@@ -3198,10 +3542,7 @@
       const listCol = document.querySelector('#tab-ledger .ledger-list-col');
       if (!listCol) return;
 
-      const prevMode = uiState.periodMode;
-      uiState.periodMode = 'month';
       const filtered = getFilteredTransactions();
-      uiState.periodMode = prevMode;
 
       const q = uiState.searchQuery.trim();
       const isGlobalSearch = q.length > 0;
@@ -3261,7 +3602,7 @@
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; transition:transform 0.15s ease; transform:${isCollapsed ? 'rotate(0deg)' : 'rotate(90deg)'};"><path d="m9 6 6 6-6 6"/></svg>
                     <span>${date} (${getWeekdayKo(date)})</span>
                     <button type="button" class="date-add-btn" data-add-date="${esc(date)}" title="${esc(date)}에 기록 추가" aria-label="${esc(date)}에 기록 추가"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-                    <button type="button" class="date-sort-btn ${isSorting ? 'active' : ''}" data-toggle-sort-date="${esc(date)}" title="${isSorting ? '정렬 완료' : '순서 변경'}" aria-label="${isSorting ? '정렬 완료' : '순서 변경'}">${isSorting ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v12m0 0-3-3m3 3 3-3M16 18V6m0 0-3 3m3-3 3 3"/></svg>'}</button>
+                    <button type="button" class="date-sort-btn ${isSorting ? 'active' : ''} ${isSorting && uiState.justActivatedSortDate === date ? 'animate-in' : ''}" data-toggle-sort-date="${esc(date)}" title="${isSorting ? '정렬 완료' : '순서 변경'}" aria-label="${isSorting ? '정렬 완료' : '순서 변경'}">${isSorting ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 6 9 17l-5-5"/></svg><span class="sort-label">완료</span>' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M8 6v12m0 0-3-3m3 3 3-3M16 18V6m0 0-3 3m3-3 3 3"/></svg>'}</button>
                   </div>
                   <div class="date-header-right">
                     <span class="tabular ${dailyNet > 0 ? 'income-text' : dailyNet < 0 ? 'expense-text' : 'transfer-text'}">${formatKRW(dailyNet, true)}</span>
@@ -3307,30 +3648,35 @@
       listCol.querySelectorAll('[data-toggle-date]').forEach(header => {
         header.addEventListener('click', () => {
           const d = header.dataset.toggleDate;
-          if (uiState.collapsedDates.includes(d)) {
-            uiState.collapsedDates = uiState.collapsedDates.filter(x => x !== d);
-          } else {
+          const willCollapse = !uiState.collapsedDates.includes(d);
+          if (willCollapse) {
             uiState.collapsedDates.push(d);
+          } else {
+            uiState.collapsedDates = uiState.collapsedDates.filter(x => x !== d);
           }
+
+          const groupEl = header.closest('.date-group');
+          const itemsEl = groupEl?.querySelector('.date-group-items');
+          const chevronEl = header.querySelector('.date-header-left > svg');
+
+          if (itemsEl) {
+            itemsEl.classList.toggle('hidden', willCollapse);
+            if (chevronEl) {
+              chevronEl.style.transform = willCollapse ? 'rotate(0deg)' : 'rotate(90deg)';
+            }
+            const toggleAll = document.getElementById('btnToggleAllDates');
+            if (toggleAll) {
+              const nowAllCollapsed = sortedDates.length > 0 && sortedDates.every(dt => uiState.collapsedDates.includes(dt));
+              toggleAll.textContent = nowAllCollapsed ? '모두 펼치기 ▾' : '모두 접기 ▴';
+            }
+            return;
+          }
+
           updateLedgerListOnly();
         });
       });
 
-      listCol.querySelectorAll('[data-add-date]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openRecordModal(null, btn.dataset.addDate);
-        });
-      });
-
-      listCol.querySelectorAll('[data-edit-tx]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (btn.closest('.tx-order-wrap')) return;
-          openRecordModal(btn.dataset.editTx);
-        });
-      });
-	  
-	  bindTxOrderEvents(listCol, () => updateLedgerListOnly());
+      bindTxListActions(listCol, () => updateLedgerListOnly());
     }
 
 	function getTodayJumpHTML(mode = 'month') {
@@ -3342,12 +3688,14 @@
       const dayNum = now.getDate();
 
       return `
-        <button type="button" class="today-jump-chip tabular ${isCurrent ? 'is-hidden' : ''}" id="todayJumpBtn" aria-label="오늘(${dayNum}일)로 이동" ${isCurrent ? 'aria-hidden="true" tabindex="-1"' : ''}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
-            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-            <path d="M3 3v5h5"/>
+        <button type="button" class="today-jump-chip ${isCurrent ? 'is-hidden' : ''}" id="todayJumpBtn" aria-label="오늘(${dayNum}일)로 이동" title="오늘로 이동" ${isCurrent ? 'aria-hidden="true" tabindex="-1"' : ''}>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+            <rect x="3" y="4" width="18" height="17" rx="3"/>
+            <line x1="8" y1="2.5" x2="8" y2="6"/>
+            <line x1="16" y1="2.5" x2="16" y2="6"/>
+            <line x1="3" y1="9.5" x2="21" y2="9.5"/>
+            <circle cx="12" cy="15" r="2.1" fill="currentColor" stroke="none"/>
           </svg>
-          <span>${dayNum}</span>
         </button>
       `;
     }
@@ -3360,12 +3708,14 @@
       const todayYMD = formatDateYMD(new Date());
 
       let periodIn = 0, periodOut = 0;
-      appData.transactions.forEach(tx => {
-        if (tx.date >= start && tx.date <= end) {
-          if (tx.type === 'income') periodIn += tx.amount;
-          else if (tx.type === 'expense') periodOut += tx.amount;
-        }
-      });
+      if (isCalendar) {
+        appData.transactions.forEach(tx => {
+          if (tx.date >= start && tx.date <= end) {
+            if (tx.type === 'income') periodIn += tx.amount;
+            else if (tx.type === 'expense') periodOut += tx.amount;
+          }
+        });
+      }
       const periodNet = periodIn - periodOut;
 
       let rightColHTML = '';
@@ -3427,7 +3777,7 @@
                 <div class="date-header-left">
                   <span>${selDate} (${getWeekdayKo(selDate)})</span>
                   <button type="button" class="date-add-btn" data-add-date="${esc(selDate)}" title="${esc(selDate)}에 기록 추가" aria-label="${esc(selDate)}에 기록 추가"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-                  <button type="button" class="date-sort-btn ${isCalSorting ? 'active' : ''}" data-toggle-sort-date="${esc(selDate)}" title="${isCalSorting ? '정렬 완료' : '순서 변경'}" aria-label="${isCalSorting ? '정렬 완료' : '순서 변경'}">${isCalSorting ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v12m0 0-3-3m3 3 3-3M16 18V6m0 0-3 3m3-3 3 3"/></svg>'}</button>
+                  <button type="button" class="date-sort-btn ${isCalSorting ? 'active' : ''} ${isCalSorting && uiState.justActivatedSortDate === selDate ? 'animate-in' : ''}" data-toggle-sort-date="${esc(selDate)}" title="${isCalSorting ? '정렬 완료' : '순서 변경'}" aria-label="${isCalSorting ? '정렬 완료' : '순서 변경'}">${isCalSorting ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 6 9 17l-5-5"/></svg><span class="sort-label">완료</span>' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M8 6v12m0 0-3-3m3 3 3-3M16 18V6m0 0-3 3m3-3 3 3"/></svg>'}</button>
                 </div>
                 <div class="date-header-right">
                   <span class="tabular ${selNet > 0 ? 'income-text' : selNet < 0 ? 'expense-text' : 'transfer-text'}">${formatKRW(selNet, true)}</span>
@@ -3572,6 +3922,7 @@
       el.querySelectorAll('[data-lview]').forEach(btn => {
         btn.addEventListener('click', () => {
           uiState.ledgerView = btn.dataset.lview;
+          uiState.sortingDates = [];
           renderLedgerTab();
         });
       });
@@ -3579,6 +3930,7 @@
       el.querySelectorAll('[data-cmode]').forEach(btn => {
         btn.addEventListener('click', () => {
           uiState.calendarMode = btn.dataset.cmode;
+          uiState.sortingDates = [];
           renderLedgerTab();
         });
       });
@@ -3603,8 +3955,12 @@
       if (todayJumpBtn && !todayJumpBtn.classList.contains('is-hidden')) {
         todayJumpBtn.addEventListener('click', () => {
           const now = new Date();
+          const curScore = uiState.anchorDate.getFullYear() * 12 + uiState.anchorDate.getMonth();
+          const nowScore = now.getFullYear() * 12 + now.getMonth();
+          uiState.slideDir = curScore < nowScore ? 'next' : 'prev';
           uiState.anchorDate = new Date(now.getFullYear(), now.getMonth(), 1);
           uiState.selectedCalDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+          uiState.sortingDates = [];
           renderLedgerTab();
         });
       }
@@ -3652,6 +4008,7 @@
         );
       }
 
+      syncSortBackdrop();
       if (!isCalendar) {
         updateLedgerListOnly();
 
@@ -3672,6 +4029,12 @@
               uiState.collapsedDates = [];
               updateLedgerListOnly();
             }, 100);
+          });
+          searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              searchInput.blur();
+            }
           });
         }
         const assetFilter = document.getElementById('ledgerAssetFilter');
@@ -3697,19 +4060,7 @@
             renderLedgerTab();
           });
         });
-        el.querySelectorAll('[data-add-date]').forEach(btn => {
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openRecordModal(null, btn.dataset.addDate);
-          });
-        });
-        el.querySelectorAll('[data-edit-tx]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            if (btn.closest('.tx-order-wrap')) return;
-            openRecordModal(btn.dataset.editTx);
-          });
-        });
-        bindTxOrderEvents(el, () => renderLedgerTab());
+        bindTxListActions(el, () => renderLedgerTab());
       }
     }
 
@@ -3910,24 +4261,13 @@
           : items.map(a => {
               const isAvailable = !a.isHidden;
               return `
-              <div class="asset-item ${isAvailable ? '' : 'is-hidden-asset'}">
-                <div class="asset-item-top">
-                  <div style="min-width:0;">
-                    <div class="asset-name">${esc(a.name)}</div>
-                  </div>
-                  <div class="asset-balance tabular ${a.balance < 0 ? 'expense-text' : ''}">${formatKRW(a.balance)}</div>
+              <button type="button" class="asset-item ${isAvailable ? '' : 'is-hidden-asset'}" data-edit-asset="${esc(a.id)}">
+                <div class="asset-item-left">
+                  <span class="asset-status-dot ${isAvailable ? 'available' : ''}" aria-hidden="true"></span>
+                  <span class="asset-name" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(a.name)}</span>
                 </div>
-                <div class="asset-actions" style="align-items:center; justify-content:space-between;">
-                  <label class="asset-toggle-wrap ${isAvailable ? 'on' : ''}">
-                    <span class="toggle-switch">
-                      <input type="checkbox" data-toggle-asset="${esc(a.id)}" ${isAvailable ? 'checked' : ''} />
-                      <span class="toggle-slider"></span>
-                    </span>
-                    <span>${isAvailable ? '가용' : '숨김'}</span>
-                  </label>
-                  <button type="button" class="mini-btn" data-edit-asset="${esc(a.id)}">잔액 수정</button>
-                </div>
-              </div>
+                <div class="asset-balance tabular ${a.balance < 0 ? 'expense-text' : ''}">${formatKRW(a.balance)}</div>
+              </button>
             `;
             }).join(''));
 
@@ -3948,16 +4288,28 @@
 
       el.innerHTML = `
         <div class="assets-wrap">
-          <div class="dark-card">
-            <div class="summary-net-label">가용 자산 (실사용 가능)</div>
+          <div class="dark-card ledger-summary-card ${uiState.assetsSummaryCompact ? 'compact' : ''}" id="assetsSummaryCard" title="클릭하여 펼치기/접기">
+            <div class="summary-net-label" style="display:inline-flex; align-items:center; gap:7px;">
+              <span class="asset-status-dot available-bright" aria-hidden="true"></span>
+              <span id="assetsNetLabel">가용 자산 (실사용 가능)</span>
+            </div>
             <div class="summary-net-value tabular">${formatKRW(availableAssets)}</div>
             <div class="summary-grid">
               <div>
-                <div class="summary-sub-label">총 자산</div>
+                <div class="summary-sub-label" style="display:inline-flex; align-items:center; gap:6px;">
+                  <span class="asset-dot-pair" aria-hidden="true">
+                    <span class="asset-status-dot available-bright"></span>
+                    <span class="asset-status-dot"></span>
+                  </span>
+                  <span>총 자산</span>
+                </div>
                 <div class="summary-sub-val tabular" style="color:#E5E7EB;">${formatKRW(totalAssets)}</div>
               </div>
               <div>
-                <div class="summary-sub-label">숨긴 자산</div>
+                <div class="summary-sub-label" style="display:inline-flex; align-items:center; gap:6px;">
+                  <span class="asset-status-dot" aria-hidden="true"></span>
+                  <span>숨긴 자산</span>
+                </div>
                 <div class="summary-sub-val tabular" style="color:#9CA3AF;">${formatKRW(hiddenSum)}</div>
               </div>
             </div>
@@ -3970,6 +4322,14 @@
           <div class="assets-grid">${groupsHTML}</div>
         </div>
       `;
+
+      const assetsSummaryCardEl = document.getElementById('assetsSummaryCard');
+      if (assetsSummaryCardEl) {
+        assetsSummaryCardEl.addEventListener('click', () => {
+          uiState.assetsSummaryCompact = !uiState.assetsSummaryCompact;
+          assetsSummaryCardEl.classList.toggle('compact', uiState.assetsSummaryCompact);
+        });
+      }
 
       document.getElementById('btnManageAssetsFromTab').addEventListener('click', () => {
         uiState.manageTab = 'assets';
@@ -3988,16 +4348,6 @@
       el.querySelectorAll('[data-edit-asset]').forEach(btn => {
         btn.addEventListener('click', () => openAssetEditModal(btn.dataset.editAsset));
       });
-      el.querySelectorAll('[data-toggle-asset]').forEach(chk => {
-        chk.addEventListener('change', (e) => {
-          const asset = appData.assets.find(a => a.id === e.target.dataset.toggleAsset);
-          if (!asset) return;
-          asset.isHidden = !e.target.checked;
-          saveData();
-          renderAll();
-          showToast(asset.isHidden ? `'${asset.name}' 숨긴 자산으로 전환` : `'${asset.name}' 가용 자산으로 전환`);
-        });
-      });
     }
 
     /* === [SEC-08] 버튼 동작 및 시작 설정 ===
@@ -4009,6 +4359,7 @@
     // --- [SUB-08-1] 팝업·입력창 연결 ---
     function switchTab(tabName) {
       uiState.activeTab = tabName;
+	  uiState.sortingDates = [];
       document.querySelectorAll('[data-tab]').forEach(btn => {
         const active = btn.dataset.tab === tabName;
         btn.classList.toggle('active', active);
@@ -4017,7 +4368,9 @@
       document.getElementById('tab-ledger').classList.toggle('hidden', tabName !== 'ledger');
       document.getElementById('tab-stats').classList.toggle('hidden', tabName !== 'stats');
       document.getElementById('tab-assets').classList.toggle('hidden', tabName !== 'assets');
-      renderAll();
+      if (tabName === 'ledger') renderLedgerTab();
+      else if (tabName === 'stats') renderStatsTab();
+      else if (tabName === 'assets') renderAssetsTab();
     }
 
     function openRecordModal(editId = null, defaultDate = null) {
@@ -4057,6 +4410,16 @@
       document.getElementById('recordModal').classList.remove('active');
     }
 
+    function syncRecordAmountOnly() {
+      const draft = uiState.recordDraft;
+      const isIn = draft.type === 'income';
+      const isTransfer = draft.type === 'transfer';
+      const amtNum = parseInt(draft.amountStr, 10) || 0;
+      const disp = document.getElementById('recAmountDisplay');
+      disp.textContent = formatKRW(amtNum);
+      disp.className = 'acc-header-value amount tabular ' + (isTransfer ? 'transfer-text' : isIn ? 'income-text' : 'expense-text');
+    }
+
     function syncRecordModalUI() {
       const draft = uiState.recordDraft;
       const isIn = draft.type === 'income';
@@ -4070,10 +4433,7 @@
       document.getElementById('recDate').value = draft.date;
       document.getElementById('recMemo').value = draft.memo;
 
-      const amtNum = parseInt(draft.amountStr, 10) || 0;
-      const disp = document.getElementById('recAmountDisplay');
-      disp.textContent = formatKRW(amtNum);
-      disp.className = 'acc-header-value amount tabular ' + (isTransfer ? 'transfer-text' : isIn ? 'income-text' : 'expense-text');
+      syncRecordAmountOnly();
 
       const setAcc = (stepKey, toggleId, panelId, badgeId) => {
         const isOpen = step === stepKey;
@@ -4206,7 +4566,7 @@
       const mtab = uiState.manageTab;
 
       if (mtab === 'expenseCat' || mtab === 'incomeCat') {
-		const listKey = mtab === 'incomeCat' ? 'incomeCategories' : mtab === 'expenseCat' ? 'expenseCategories' : 'assetCategories';
+        const listKey = mtab === 'incomeCat' ? 'incomeCategories' : 'expenseCategories';
 		const items = appData[listKey];
         const rows = items.map(item => `
           <div class="manage-item">
@@ -4374,7 +4734,13 @@
             uiState.filterType = 'all';
             uiState.filterAsset = 'all';
             uiState.searchQuery = '';
+            uiState.searchRenderLimit = 100;
+            uiState.collapsedDates = [];
+            uiState.collapsedAssetFolders = [];
+            uiState.sortingDates = [];
+            uiState.selectedCalDate = formatDateYMD(new Date());
             uiState.assetEditId = null;
+            uiState.catEditDraft = null;
             saveData();
             renderAll();
             renderManageContent();
@@ -4384,12 +4750,20 @@
       });
     }
 
+    function syncAssetAvailableUI() {
+      const isAvailable = document.getElementById('assetAvailableToggle').checked;
+      document.getElementById('assetAvailableWrap').classList.toggle('on', isAvailable);
+      document.getElementById('assetAvailableDot').classList.toggle('available', isAvailable);
+      document.getElementById('assetAvailableLabel').textContent = isAvailable ? '가용 자산 (실사용 가능)' : '숨긴 자산';
+    }
+
     function openAssetEditModal(assetId = null, defaultCatId = null) {
       uiState.assetEditId = assetId;
       const select = document.getElementById('assetCatSelect');
       select.innerHTML = appData.assetCategories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
       const delBtn = document.getElementById('btnDeleteAssetInModal');
 
+      const availToggle = document.getElementById('assetAvailableToggle');
       if (assetId) {
         const asset = appData.assets.find(a => a.id === assetId);
         if (!asset) return;
@@ -4397,14 +4771,17 @@
         select.value = asset.categoryId;
         document.getElementById('assetNameInput').value = asset.name;
         document.getElementById('assetBalanceInput').value = String(asset.balance);
+        availToggle.checked = !asset.isHidden;
         delBtn.classList.remove('hidden');
       } else {
         document.getElementById('assetEditModalTitle').textContent = '자산 항목 추가';
         select.value = defaultCatId || appData.assetCategories[0]?.id || '';
         document.getElementById('assetNameInput').value = '';
         document.getElementById('assetBalanceInput').value = '0';
+        availToggle.checked = true;
         delBtn.classList.add('hidden');
       }
+      syncAssetAvailableUI();
       document.getElementById('assetEditModal').classList.add('active');
     }
 
@@ -4473,14 +4850,12 @@
           const draft = uiState.recordDraft;
           if (val === 'clear') {
             draft.amountStr = '0';
-          } else if (val === '000') {
-            if (draft.amountStr !== '0' && draft.amountStr.length < 10) draft.amountStr += '000';
           } else {
             const add = parseInt(val.replace('+', ''), 10) || 0;
             const cur = parseInt(draft.amountStr, 10) || 0;
             draft.amountStr = String(Math.min(cur + add, 9999999999));
           }
-          syncRecordModalUI();
+          syncRecordAmountOnly();
         });
       });
 
@@ -4496,7 +4871,7 @@
             if (draft.amountStr === '0') draft.amountStr = key;
             else if (draft.amountStr.length < 12) draft.amountStr += key;
           }
-          syncRecordModalUI();
+          syncRecordAmountOnly();
         });
       });
 
@@ -4552,15 +4927,18 @@
       document.getElementById('assetEditModal').addEventListener('click', (e) => {
         if (e.target.id === 'assetEditModal') closeAssetEditModal();
       });
+      document.getElementById('assetAvailableToggle').addEventListener('change', syncAssetAvailableUI);
+
       document.getElementById('btnSaveAssetEdit').addEventListener('click', () => {
         const name = document.getElementById('assetNameInput').value.trim();
         const categoryId = document.getElementById('assetCatSelect').value;
         const balance = Math.round(Number(document.getElementById('assetBalanceInput').value) || 0);
+        const isHidden = !document.getElementById('assetAvailableToggle').checked;
         if (!name) {
           showToast('자산 이름을 입력해 주세요.');
           return;
         }
-        saveAssetItem({ categoryId, name, balance }, uiState.assetEditId);
+        saveAssetItem({ categoryId, name, balance, isHidden }, uiState.assetEditId);
         closeAssetEditModal();
       });
 
@@ -4599,6 +4977,10 @@
       document.getElementById('btnMpToday').addEventListener('click', () => {
         uiState.anchorDate = new Date();
         uiState.selectedCalDate = formatDateYMD(new Date());
+        uiState.sortingDates = [];
+        if (uiState.ledgerView === 'calendar' && uiState.calendarMode === 'year') {
+          uiState.calendarMode = 'month';
+        }
         closeMonthPickerModal();
         renderLedgerTab();
       });
@@ -4611,6 +4993,14 @@
         const cb = uiState.confirmCallback;
         closeConfirm();
         if (typeof cb === 'function') cb();
+      });
+
+      document.getElementById('sortDimBackdrop').addEventListener('click', () => {
+        if (uiState.sortingDates.length === 0) return;
+        uiState.sortingDates = [];
+        syncSortBackdrop();
+        if (uiState.ledgerView === 'calendar') renderLedgerTab();
+        else updateLedgerListOnly();
       });
 
       document.getElementById('importFileInput').addEventListener('change', (e) => {
