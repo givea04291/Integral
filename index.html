@@ -442,6 +442,9 @@
 
     /* 상호 배타적 브레이크포인트: 데스크톱 (>= 900px) */
     @media (min-width: 900px) {
+      html {
+        scrollbar-gutter: stable;
+      }
       .mobile-header,
       .bottom-nav,
       .fab {
@@ -1701,7 +1704,7 @@
 
     .chip-btn {
       min-height: 36px;
-      padding: 0 15px;
+      padding: 0 11px;
       border-radius: 999px;
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -1710,19 +1713,19 @@
       color: var(--text-secondary);
       white-space: nowrap;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
-	.chip-btn.clear-chip {
-      margin-left: auto;
-      padding: 0 14px;
+    .chip-btn:active {
       background: var(--bg-subtle);
-      color: #374151;
-      border-color: #D1D5DB;
+      color: var(--text-primary);
+      transform: scale(0.96);
     }
 
-    .chip-btn.clear-chip:active {
-      background: #E5E7EB;
-      transform: scale(0.96);
+    .chip-btn[data-chip="clear"] {
+      margin-left: auto;
     }
 
     .keypad {
@@ -2202,7 +2205,7 @@
     </symbol>
     <symbol id="ico-backspace" viewBox="0 0 24 24">
       <path d="M21 5H9l-6 7 6 7h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-      <path d="m16 9-6 6m0-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="m17.5 9-6 6m0-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
     </symbol>
 	<symbol id="ico-edit" viewBox="0 0 24 24">
       <path d="M12 20h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2215,6 +2218,10 @@
     </symbol>
     <symbol id="ico-folder" viewBox="0 0 24 24">
       <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ico-reset" viewBox="0 0 24 24">
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
   </svg>
 
@@ -2349,10 +2356,14 @@
           </button>
           <div class="acc-panel" id="accAmountPanel">
             <div class="quick-chips">
+              <button type="button" class="chip-btn" data-chip="+100">+1백</button>
               <button type="button" class="chip-btn" data-chip="+1000">+1천</button>
               <button type="button" class="chip-btn" data-chip="+10000">+1만</button>
               <button type="button" class="chip-btn" data-chip="+100000">+10만</button>
-              <button type="button" class="chip-btn clear-chip" data-chip="clear">초기화</button>
+              <button type="button" class="chip-btn" data-chip="clear">
+                <svg class="icon-sm" aria-hidden="true"><use href="#ico-reset"></use></svg>
+                <span>초기화</span>
+              </button>
             </div>
             <div class="keypad" aria-label="숫자 키패드">
               <button type="button" class="key-btn" data-key="1">1</button>
@@ -3863,25 +3874,12 @@
       el.innerHTML = `
         <div class="ledger-grid">
           <div class="ledger-side">
-            <div class="period-bar">
-              <div class="view-switch-row">
-                <div class="segmented two-col" role="group" aria-label="보기 방식">
-                  <button type="button" data-lview="list" class="${!isCalendar ? 'active' : ''}">내역</button>
-                  <button type="button" data-lview="calendar" class="${isCalendar ? 'active' : ''}">캘린더</button>
-                </div>
-                ${getTodayJumpHTML(activePeriodMode)}
+            <div class="view-switch-row">
+              <div class="segmented two-col" role="group" aria-label="보기 방식">
+                <button type="button" data-lview="list" class="${!isCalendar ? 'active' : ''}">내역</button>
+                <button type="button" data-lview="calendar" class="${isCalendar ? 'active' : ''}">캘린더</button>
               </div>
-              <div class="period-nav">
-                <button type="button" class="period-nav-btn" id="btnPrevPeriod" aria-label="이전 기간">
-                  <svg class="icon"><use href="#ico-prev"></use></svg>
-                </button>
-                <div class="period-label tabular">
-                  <button type="button" id="periodLabelBtn" style="font-weight:800; color:var(--text-primary);" title="클릭하여 연간 캘린더 보기">${esc(label)}</button>
-                </div>
-                <button type="button" class="period-nav-btn" id="btnNextPeriod" aria-label="다음 기간">
-                  <svg class="icon"><use href="#ico-next"></use></svg>
-                </button>
-              </div>
+              ${getTodayJumpHTML(activePeriodMode)}
             </div>
 
             <div class="dark-card ledger-summary-card ${uiState.summaryCompact ? 'compact' : ''}" id="ledgerSummaryCard" title="클릭하여 펼치기/접기">
@@ -3897,6 +3895,18 @@
                   <div class="summary-sub-val out tabular" id="ledgerOutValue">-${Math.abs(periodOut).toLocaleString('ko-KR')}원</div>
                 </div>
               </div>
+            </div>
+
+            <div class="period-nav">
+              <button type="button" class="period-nav-btn" id="btnPrevPeriod" aria-label="이전 기간">
+                <svg class="icon"><use href="#ico-prev"></use></svg>
+              </button>
+              <div class="period-label tabular">
+                <button type="button" id="periodLabelBtn" style="font-weight:800; color:var(--text-primary);" title="클릭하여 연간 캘린더 보기">${esc(label)}</button>
+              </div>
+              <button type="button" class="period-nav-btn" id="btnNextPeriod" aria-label="다음 기간">
+                <svg class="icon"><use href="#ico-next"></use></svg>
+              </button>
             </div>
 
             ${isCalendar ? '' : `
