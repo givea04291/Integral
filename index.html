@@ -433,13 +433,6 @@
       min-width: 0;
     }
 
-    .stats-sub-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-      min-width: 0;
-    }
-
     .assets-wrap {
       display: flex;
       flex-direction: column;
@@ -498,7 +491,6 @@
       .ledger-side {
         position: static;
       }
-      .stats-sub-grid,
       .assets-grid {
         grid-template-columns: 1fr;
         gap: 14px;
@@ -544,6 +536,50 @@
       font-size: 12px;
       font-weight: 700;
       color: var(--text-muted);
+    }
+
+    /* 통계 차트 카드 공통 헤더 */
+    .stats-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 13px;
+      margin-bottom: 16px;
+      border-bottom: 1.5px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .stats-card-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      padding-left: 11px;
+      border-left: 3.5px solid var(--bg-dark);
+    }
+
+    .stats-card-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .stats-card-meta {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .stats-card-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     .period-bar {
@@ -1689,25 +1725,7 @@
       flex-shrink: 0;
     }
 
-    .mini-btn {
-      min-height: 36px;
-      padding: 0 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      white-space: nowrap;
-    }
-
-    .mini-btn:active { background: var(--bg-subtle); }
-    .mini-btn.danger { color: var(--accent-expense); border-color: #FECACA; background: var(--accent-expense-bg); }
-
-	/* 가용/숨긴 자산 토글 스위치 */
+    /* 가용/숨긴 자산 토글 스위치 */
     .asset-toggle-wrap {
       display: inline-flex;
       align-items: center;
@@ -1827,6 +1845,40 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+    }
+
+    .trend-legend-bar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .trend-legend-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .trend-legend-btn.is-off {
+      opacity: 0.42;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border-color: transparent;
+    }
+
+    .trend-legend-btn:active {
+      transform: scale(0.96);
     }
 
     /* 100% 누적 가로 바 */
@@ -1979,6 +2031,41 @@
       height: 10px;
       border-radius: 3px;
       flex-shrink: 0;
+    }
+
+    .cat-bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 6px;
+    }
+
+    .cat-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .cat-bar-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .cat-bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* 버튼 공통 */
@@ -2588,6 +2675,47 @@
       text-align: center;
     }
 
+    /* 관리 탭 헤더 + 콤팩트 알약형 추가 버튼 */
+    .manage-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .manage-section-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .manage-pill-add-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--bg-dark);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .manage-pill-add-btn:hover {
+      opacity: 0.88;
+    }
+
+    .manage-pill-add-btn:active {
+      transform: scale(0.95);
+    }
+
     /* 토스트 */
     .toast-container {
       position: fixed;
@@ -2733,12 +2861,7 @@
       <path d="M12 20h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
-	<symbol id="ico-more" viewBox="0 0 24 24">
-      <circle cx="5" cy="12" r="1.8" fill="currentColor"/>
-      <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
-      <circle cx="19" cy="12" r="1.8" fill="currentColor"/>
-    </symbol>
-    <symbol id="ico-folder" viewBox="0 0 24 24">
+	<symbol id="ico-folder" viewBox="0 0 24 24">
       <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
     </symbol>
     <symbol id="ico-reset" viewBox="0 0 24 24">
@@ -3148,6 +3271,8 @@
       selectedCalDate: formatDateYMD(new Date()),
       manageTab: 'incomeCat',
       statsDonutType: 'expense',
+      statsDonutView: 'donut',
+      statsTrendVisible: { avail: true, net: true, hidden: true },
       statsRange: '6m',
 	  summaryCompact: false,
       assetsSummaryCompact: false,
@@ -3739,14 +3864,15 @@
     }
 
     function addCategory(listKey, name) {
-      const trimmed = name.trim();
-      if (!trimmed) { showToast('이름을 입력해 주세요.'); return; }
+      const trimmed = (name || '').trim();
+      if (!trimmed) { showToast('이름을 입력해 주세요.'); return false; }
       const prefix = listKey === 'incomeCategories' ? 'ic' : listKey === 'expenseCategories' ? 'ec' : 'ac';
       appData[listKey].push({ id: uid(prefix), name: trimmed });
       saveData();
       renderAll();
       renderManageContent();
       showToast(`'${trimmed}' 항목을 추가했습니다.`);
+      return true;
     }
 
 	function renameCategory(listKey, id, newName) {
@@ -3762,18 +3888,29 @@
       return true;
     }
 
-    function openCatEditModal(listKey, id) {
-      const item = appData[listKey]?.find(c => c.id === id);
-      if (!item) return;
-      uiState.catEditDraft = { listKey, id };
-      const titleMap = {
-        expenseCategories: '지출 카테고리 편집',
-        incomeCategories: '수입 카테고리 편집',
-        assetCategories: '자산 폴더(카테고리) 편집'
-      };
-      document.getElementById('catEditModalTitle').textContent = titleMap[listKey] || '카테고리 편집';
-      document.getElementById('catEditNameInput').value = item.name;
+    function openCatEditModal(listKey, id = null) {
+      const isAdd = !id;
+      const item = isAdd ? null : appData[listKey]?.find(c => c.id === id);
+      if (!isAdd && !item) return;
+      uiState.catEditDraft = { listKey, id: isAdd ? null : id };
+      const titleMap = isAdd
+        ? {
+            expenseCategories: '지출 카테고리 추가',
+            incomeCategories: '수입 카테고리 추가',
+            assetCategories: '자산 폴더 추가'
+          }
+        : {
+            expenseCategories: '지출 카테고리 편집',
+            incomeCategories: '수입 카테고리 편집',
+            assetCategories: '자산 폴더(카테고리) 편집'
+          };
+      const nameInput = document.getElementById('catEditNameInput');
+      document.getElementById('catEditModalTitle').textContent = titleMap[listKey] || (isAdd ? '카테고리 추가' : '카테고리 편집');
+      document.getElementById('btnDeleteCatInModal').classList.toggle('hidden', isAdd);
+      document.getElementById('btnSaveCatEdit').textContent = isAdd ? '추가' : '저장';
+      nameInput.value = isAdd ? '' : item.name;
       setModalOpen('catEditModal', true);
+      setTimeout(() => nameInput.focus(), 80);
     }
 
     function closeCatEditModal() {
@@ -4861,7 +4998,8 @@
       { id: 'combo', label: '수입 vs 지출 콤보 차트', enabled: true },
       { id: 'donut', label: '수입/지출 카테고리 비율', enabled: true },
       { id: 'assetStack', label: '자산 구성 요약 (100% 바)', enabled: true },
-      { id: 'mirror', label: '양방향 수입/지출 비교', enabled: true }
+      { id: 'mirror', label: '양방향 수입/지출 비교', enabled: true },
+      { id: 'assetTrend', label: '가용자산·순수익·숨김자산 추이', enabled: true }
     ];
 
     function getStatsConfig() {
@@ -4893,6 +5031,46 @@
       appData.statsConfig = nextConfig.map(({ id, enabled }) => ({ id, enabled }));
       saveData();
       if (uiState.activeTab === 'stats') renderStatsTab();
+    }
+
+    function bindChartTooltip(rootEl, boxId, tooltipId, hitAttr, renderBody) {
+      const box = document.getElementById(boxId);
+      const tooltip = document.getElementById(tooltipId);
+      if (!box || !tooltip) return;
+      const hits = rootEl.querySelectorAll(`[${hitAttr}]`);
+      const hide = () => {
+        hits.forEach(h => h.classList.remove('is-active'));
+        tooltip.classList.remove('visible');
+      };
+      const show = (hitEl) => {
+        const html = renderBody(Number(hitEl.getAttribute(hitAttr)));
+        if (!html) return;
+        hits.forEach(h => h.classList.toggle('is-active', h === hitEl));
+        tooltip.innerHTML = html;
+        const boxRect = box.getBoundingClientRect();
+        const hitRect = hitEl.getBoundingClientRect();
+        const rawLeft = (hitRect.left - boxRect.left) + hitRect.width / 2;
+        const clampedLeft = Math.max(72, Math.min(boxRect.width - 72, rawLeft));
+        tooltip.style.left = `${clampedLeft}px`;
+        tooltip.classList.add('visible');
+      };
+      hits.forEach(hit => {
+        hit.addEventListener('pointerenter', () => show(hit));
+        hit.addEventListener('click', (e) => {
+          e.stopPropagation();
+          show(hit);
+        });
+      });
+      box.addEventListener('pointerleave', hide);
+    }
+
+    function hideChartTooltipOutside(target, boxId, tooltipId) {
+      const box = document.getElementById(boxId);
+      const tooltip = document.getElementById(tooltipId);
+      if (box && tooltip && tooltip.classList.contains('visible') && !box.contains(target)) {
+        tooltip.classList.remove('visible');
+        box.querySelectorAll('.combo-hit.is-active').forEach(h => h.classList.remove('is-active'));
+      }
     }
 
     // --- [SUB-07-2] 통계 탭과 차트 ---
@@ -5041,6 +5219,9 @@
           }).join('')
         : `<circle cx="80" cy="80" r="${radius}" fill="none" stroke="#E5E7EB" stroke-width="22" />`;
 
+      const isDonutBar = uiState.statsDonutView === 'bar';
+      const maxCatVal = donutEntries.length > 0 ? Math.max(1, donutEntries[0].value) : 1;
+
       const donutLegendHTML = donutEntries.length === 0
         ? `<div class="muted-text" style="font-size:13px; text-align:center;">표시할 ${isDonutIncome ? '수입' : '지출'} 내역이 없습니다.</div>`
         : donutEntries.map((item, idx) => {
@@ -5059,6 +5240,31 @@
               </div>
             `;
           }).join('');
+
+      const donutBarHTML = donutEntries.length === 0
+        ? `<div class="muted-text" style="font-size:13px; text-align:center; padding:18px 0;">표시할 ${isDonutIncome ? '수입' : '지출'} 내역이 없습니다.</div>`
+        : `<div class="cat-bar-list">${donutEntries.map((item, idx) => {
+            const pct = donutSum > 0 ? ((item.value / donutSum) * 100).toFixed(1) : '0.0';
+            const widthPct = Math.max((item.value / maxCatVal) * 100, 2);
+            const color = donutPalette[idx % donutPalette.length];
+            return `
+              <div class="cat-bar-row">
+                <div class="cat-bar-meta">
+                  <div class="legend-left">
+                    <span class="legend-dot" style="background:${color};"></span>
+                    <span style="font-weight:600;">${esc(item.name)}</span>
+                  </div>
+                  <div class="tabular">
+                    <strong style="margin-right:6px;">${pct}%</strong>
+                    <span class="muted-text">${formatKRW(item.value)}</span>
+                  </div>
+                </div>
+                <div class="cat-bar-track">
+                  <div class="cat-bar-fill" style="width:${widthPct.toFixed(1)}%; background:${color};"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}</div>`;
 
       // 3. 100% 누적 가로 바 (가용/숨긴 자산 + 카테고리별 구성비)
       const availSum = getAvailableAssets();
@@ -5117,9 +5323,85 @@
         `;
       }).join('');
 
+      // 5. 가용자산 · 순수익 · 숨김자산 추이 (기간 말 잔액 역산)
+      const assetHiddenMap = new Map(appData.assets.map(a => [a.id, Boolean(a.isHidden)]));
+      const curAvailBal = getAvailableAssets();
+      const curHiddenBal = getHiddenAssets();
+      const trendPoints = buckets.map(b => {
+        let avail = curAvailBal;
+        let hidden = curHiddenBal;
+        appData.transactions.forEach(tx => {
+          if (tx.date <= b.end) return;
+          if (tx.type === 'income') {
+            if (!assetHiddenMap.has(tx.assetId)) return;
+            if (assetHiddenMap.get(tx.assetId)) hidden -= tx.amount;
+            else avail -= tx.amount;
+          } else if (tx.type === 'expense') {
+            if (!assetHiddenMap.has(tx.assetId)) return;
+            if (assetHiddenMap.get(tx.assetId)) hidden += tx.amount;
+            else avail += tx.amount;
+          } else if (tx.type === 'transfer') {
+            if (assetHiddenMap.has(tx.assetId)) {
+              if (assetHiddenMap.get(tx.assetId)) hidden += tx.amount;
+              else avail += tx.amount;
+            }
+            if (assetHiddenMap.has(tx.toAssetId)) {
+              if (assetHiddenMap.get(tx.toAssetId)) hidden -= tx.amount;
+              else avail -= tx.amount;
+            }
+          }
+        });
+        return {
+          label: b.label,
+          fullLabel: b.fullLabel,
+          avail: Math.round(avail),
+          hidden: Math.round(hidden),
+          net: Math.round(b.net)
+        };
+      });
+
+      const trendVis = uiState.statsTrendVisible || { avail: true, net: true, hidden: true };
+      const trendVals = [0];
+      trendPoints.forEach(p => {
+        if (trendVis.avail) trendVals.push(p.avail);
+        if (trendVis.net) trendVals.push(p.net);
+        if (trendVis.hidden) trendVals.push(p.hidden);
+      });
+      const trendMin = Math.min(...trendVals);
+      const trendMax = Math.max(...trendVals);
+      const trendSpan = (trendMax - trendMin) || 1;
+      const trendValToY = (v) => bottomPad - ((v - trendMin) / trendSpan) * usableH;
+      const trendZeroY = trendValToY(0);
+
+      const makeTrendLine = (key) => trendPoints
+        .map((p, i) => `${(i * groupW + groupW / 2).toFixed(1)},${trendValToY(p[key]).toFixed(1)}`)
+        .join(' ');
+      const trendAvailLine = trendVis.avail ? makeTrendLine('avail') : '';
+      const trendNetLine = trendVis.net ? makeTrendLine('net') : '';
+      const trendHiddenLine = trendVis.hidden ? makeTrendLine('hidden') : '';
+
+      const trendLabelsHTML = trendPoints.map((p, i) => {
+        const cx = i * groupW + groupW / 2;
+        return `<text x="${cx}" y="${chartH - 12}" text-anchor="middle" font-size="${labelFont}" fill="#6B7280" font-weight="600">${esc(p.label)}</text>`;
+      }).join('');
+
+      const trendNodesHTML = trendPoints.map((p, i) => {
+        const cx = i * groupW + groupW / 2;
+        return `
+          ${trendVis.hidden ? `<circle cx="${cx}" cy="${trendValToY(p.hidden).toFixed(1)}" r="3.8" fill="#FFFFFF" stroke="#6B7280" stroke-width="2"></circle>` : ''}
+          ${trendVis.avail ? `<circle cx="${cx}" cy="${trendValToY(p.avail).toFixed(1)}" r="3.8" fill="#FFFFFF" stroke="#16A34A" stroke-width="2"></circle>` : ''}
+          ${trendVis.net ? `<circle cx="${cx}" cy="${trendValToY(p.net).toFixed(1)}" r="3.8" fill="#FFFFFF" stroke="#111315" stroke-width="2"></circle>` : ''}
+        `;
+      }).join('');
+
+      const trendHitsHTML = trendPoints.map((p, i) => {
+        const x = i * groupW;
+        return `<rect class="combo-hit" data-trend-idx="${i}" x="${x}" y="8" width="${groupW}" height="${chartH - 16}" rx="6"></rect>`;
+      }).join('');
+
       const statsConfig = getStatsConfig();
       const enabledCharts = statsConfig.filter(item => item.enabled);
-      const hasFlowChart = enabledCharts.some(item => item.id === 'combo' || item.id === 'donut' || item.id === 'mirror');
+      const hasFlowChart = enabledCharts.some(item => item.id === 'combo' || item.id === 'donut' || item.id === 'mirror' || item.id === 'assetTrend');
 
       const rangeBarHTML = hasFlowChart ? `
         <div class="card" style="padding:14px 16px;">
@@ -5138,9 +5420,11 @@
       const chartCardMap = {
         combo: `
           <div class="card">
-            <div class="card-header-row">
-              <h3 class="card-title">수입 vs 지출 콤보 차트</h3>
-              <span class="section-label">${esc(rangeMeta.text)}</span>
+            <div class="stats-card-header">
+              <div class="stats-card-title-group">
+                <h3 class="stats-card-title">수입 vs 지출 콤보 차트</h3>
+                <span class="stats-card-meta">${esc(rangeMeta.text)} · 막대 + 순수익 추세선</span>
+              </div>
             </div>
             <div class="chart-box" id="comboChartBox">
               <div class="combo-tooltip tabular" id="comboTooltip" aria-hidden="true"></div>
@@ -5161,28 +5445,43 @@
         `,
         donut: `
           <div class="card">
-            <div class="card-header-row">
-              <h3 class="card-title">${isDonutIncome ? '수입' : '지출'} 카테고리 비율</h3>
-              <div class="segmented two-col" style="width:116px;">
-                <button type="button" data-dtype="expense" class="${!isDonutIncome ? 'active' : ''}" style="min-height:30px; font-size:12px;">지출</button>
-                <button type="button" data-dtype="income" class="${isDonutIncome ? 'active' : ''}" style="min-height:30px; font-size:12px;">수입</button>
+            <div class="stats-card-header">
+              <div class="stats-card-title-group">
+                <h3 class="stats-card-title">${isDonutIncome ? '수입' : '지출'} 카테고리 비율</h3>
+                <span class="stats-card-meta tabular">${esc(rangeMeta.text)} · 총 ${formatKRW(donutSum)}</span>
+              </div>
+              <div class="stats-card-controls">
+                <div class="segmented two-col" style="width:104px;">
+                  <button type="button" data-dview="donut" class="${!isDonutBar ? 'active' : ''}" style="min-height:30px; font-size:12px;">도넛</button>
+                  <button type="button" data-dview="bar" class="${isDonutBar ? 'active' : ''}" style="min-height:30px; font-size:12px;">막대</button>
+                </div>
+                <div class="segmented two-col" style="width:104px;">
+                  <button type="button" data-dtype="expense" class="${!isDonutIncome ? 'active' : ''}" style="min-height:30px; font-size:12px;">지출</button>
+                  <button type="button" data-dtype="income" class="${isDonutIncome ? 'active' : ''}" style="min-height:30px; font-size:12px;">수입</button>
+                </div>
               </div>
             </div>
-            <div class="donut-wrap">
-              <svg viewBox="0 0 160 160" role="img" aria-label="${isDonutIncome ? '수입' : '지출'} 카테고리 비율 도넛 차트">
-                ${donutSegments}
-                <text x="80" y="76" text-anchor="middle" font-size="11" fill="#6B7280">총 ${isDonutIncome ? '수입' : '지출'}</text>
-                <text x="80" y="95" text-anchor="middle" font-size="14" font-weight="800" fill="#111315">${formatCompactKRW(donutSum)}</text>
-              </svg>
-            </div>
-            <div class="legend-list">${donutLegendHTML}</div>
+            ${isDonutBar ? `
+              ${donutBarHTML}
+            ` : `
+              <div class="donut-wrap">
+                <svg viewBox="0 0 160 160" role="img" aria-label="${isDonutIncome ? '수입' : '지출'} 카테고리 비율 도넛 차트">
+                  ${donutSegments}
+                  <text x="80" y="76" text-anchor="middle" font-size="11" fill="#6B7280">총 ${isDonutIncome ? '수입' : '지출'}</text>
+                  <text x="80" y="95" text-anchor="middle" font-size="14" font-weight="800" fill="#111315">${formatCompactKRW(donutSum)}</text>
+                </svg>
+              </div>
+              <div class="legend-list">${donutLegendHTML}</div>
+            `}
           </div>
         `,
         assetStack: `
           <div class="card">
-            <div class="card-header-row">
-              <h3 class="card-title">자산 구성 요약 (100% 바)</h3>
-              <span class="section-label tabular">순자산 ${formatKRW(getTotalAssets())}</span>
+            <div class="stats-card-header">
+              <div class="stats-card-title-group">
+                <h3 class="stats-card-title">자산 구성 요약</h3>
+                <span class="stats-card-meta tabular">순자산 ${formatKRW(getTotalAssets())} · 100% 누적 바</span>
+              </div>
             </div>
 
             <div class="stack-section">
@@ -5220,9 +5519,11 @@
         `,
         mirror: `
           <div class="card">
-            <div class="card-header-row">
-              <h3 class="card-title">양방향 수입/지출 비교</h3>
-              <span class="section-label">${esc(rangeMeta.text)} (미러 바)</span>
+            <div class="stats-card-header">
+              <div class="stats-card-title-group">
+                <h3 class="stats-card-title">양방향 수입/지출 비교</h3>
+                <span class="stats-card-meta">${esc(rangeMeta.text)} · 미러 바</span>
+              </div>
             </div>
             <div class="mirror-head">
               <span>← 지출</span>
@@ -5230,6 +5531,39 @@
               <span>수입 →</span>
             </div>
             <div class="mirror-list">${mirrorRowsHTML}</div>
+          </div>
+        `,
+        assetTrend: `
+          <div class="card">
+            <div class="stats-card-header">
+              <div class="stats-card-title-group">
+                <h3 class="stats-card-title">가용자산 · 순수익 · 숨김자산 추이</h3>
+                <span class="stats-card-meta">${esc(rangeMeta.text)} · 3중 꺾은선</span>
+              </div>
+            </div>
+            <div class="chart-box" id="trendChartBox">
+              <div class="combo-tooltip tabular" id="trendTooltip" aria-hidden="true"></div>
+              <svg viewBox="0 0 ${chartW} ${chartH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(rangeMeta.text)} 가용자산 순수익 숨김자산 추이 꺾은선 그래프">
+                <line x1="12" y1="${trendZeroY}" x2="${chartW - 12}" y2="${trendZeroY}" stroke="${trendMin < 0 ? '#9CA3AF' : '#E5E7EB'}" stroke-width="1" ${trendMin < 0 ? 'stroke-dasharray="4 3"' : ''}></line>
+                ${trendLabelsHTML}
+                ${trendVis.hidden ? `<polyline points="${trendHiddenLine}" fill="none" stroke="#6B7280" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>` : ''}
+                ${trendVis.avail ? `<polyline points="${trendAvailLine}" fill="none" stroke="#16A34A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"></polyline>` : ''}
+                ${trendVis.net ? `<polyline points="${trendNetLine}" fill="none" stroke="#111315" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"></polyline>` : ''}
+                ${trendNodesHTML}
+                ${trendHitsHTML}
+              </svg>
+            </div>
+            <div class="trend-legend-bar" role="group" aria-label="차트 항목 필터">
+              <button type="button" class="trend-legend-btn ${trendVis.avail ? '' : 'is-off'}" data-trend-toggle="avail" aria-pressed="${trendVis.avail}">
+                <i style="width:10px; height:2.5px; border-radius:2px; background:#16A34A; display:inline-block;"></i><span>가용자산</span>
+              </button>
+              <button type="button" class="trend-legend-btn ${trendVis.net ? '' : 'is-off'}" data-trend-toggle="net" aria-pressed="${trendVis.net}">
+                <i style="width:10px; height:2.5px; border-radius:2px; background:#111315; display:inline-block;"></i><span>순수익</span>
+              </button>
+              <button type="button" class="trend-legend-btn ${trendVis.hidden ? '' : 'is-off'}" data-trend-toggle="hidden" aria-pressed="${trendVis.hidden}">
+                <i style="width:10px; height:2.5px; border-radius:2px; background:#6B7280; display:inline-block;"></i><span>숨김자산</span>
+              </button>
+            </div>
           </div>
         `
       };
@@ -5253,6 +5587,14 @@
         });
       });
 
+      // 도넛/막대 보기 토글 이벤트
+      el.querySelectorAll('[data-dview]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.statsDonutView = btn.dataset.dview;
+          renderStatsTab();
+        });
+      });
+
       // 도넛 수입/지출 토글 이벤트
       el.querySelectorAll('[data-dtype]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -5261,16 +5603,11 @@
         });
       });
 
-      // 콤보 차트 호버(및 모바일 탭) 툴팁 이벤트
-      const comboBox = document.getElementById('comboChartBox');
-      const tooltip = document.getElementById('comboTooltip');
-      const hits = el.querySelectorAll('[data-combo-idx]');
-      const showTooltip = (hitEl) => {
-        const idx = Number(hitEl.dataset.comboIdx);
+      // 콤보 차트 툴팁 이벤트
+      bindChartTooltip(el, 'comboChartBox', 'comboTooltip', 'data-combo-idx', (idx) => {
         const b = buckets[idx];
-        if (!b || !tooltip || !comboBox) return;
-        hits.forEach(h => h.classList.toggle('is-active', h === hitEl));
-        tooltip.innerHTML = `
+        if (!b) return '';
+        return `
           <div class="combo-tooltip-title">${esc(b.fullLabel)}</div>
           <div class="combo-tooltip-row"><span style="color:#4ADE80;">수입</span><span>${formatKRW(b.income, true)}</span></div>
           <div class="combo-tooltip-row"><span style="color:#F87171;">지출</span><span>-${Math.abs(b.expense).toLocaleString('ko-KR')}원</span></div>
@@ -5278,28 +5615,32 @@
             <span>순수익</span><span style="font-weight:800;">${formatKRW(b.net, true)}</span>
           </div>
         `;
-        const boxRect = comboBox.getBoundingClientRect();
-        const hitRect = hitEl.getBoundingClientRect();
-        const rawLeft = (hitRect.left - boxRect.left) + hitRect.width / 2;
-        const clampedLeft = Math.max(72, Math.min(boxRect.width - 72, rawLeft));
-        tooltip.style.left = `${clampedLeft}px`;
-        tooltip.classList.add('visible');
-      };
-      const hideTooltip = () => {
-        hits.forEach(h => h.classList.remove('is-active'));
-        if (tooltip) tooltip.classList.remove('visible');
-      };
+      });
 
-      hits.forEach(hit => {
-        hit.addEventListener('pointerenter', () => showTooltip(hit));
-        hit.addEventListener('click', (e) => {
-          e.stopPropagation();
-          showTooltip(hit);
+      // 가용/순수익/숨김자산 추이 차트 툴팁 이벤트
+      bindChartTooltip(el, 'trendChartBox', 'trendTooltip', 'data-trend-idx', (idx) => {
+        const p = trendPoints[idx];
+        if (!p) return '';
+        return `
+          <div class="combo-tooltip-title">${esc(p.fullLabel)}</div>
+          ${trendVis.avail ? `<div class="combo-tooltip-row"><span style="color:#4ADE80;">가용자산</span><span>${formatKRW(p.avail)}</span></div>` : ''}
+          ${trendVis.net ? `<div class="combo-tooltip-row"><span>순수익</span><span>${formatKRW(p.net, true)}</span></div>` : ''}
+          ${trendVis.hidden ? `<div class="combo-tooltip-row"><span style="color:#9CA3AF;">숨김자산</span><span>${formatKRW(p.hidden)}</span></div>` : ''}
+        `;
+      });
+
+      el.querySelectorAll('[data-trend-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.trendToggle;
+          const nextState = { ...trendVis, [key]: !trendVis[key] };
+          if (!nextState.avail && !nextState.net && !nextState.hidden) {
+            showToast('최소 1개의 항목은 표시해야 합니다.');
+            return;
+          }
+          uiState.statsTrendVisible = nextState;
+          renderStatsTab();
         });
       });
-      if (comboBox) {
-        comboBox.addEventListener('pointerleave', hideTooltip);
-      }
     }
 
     // --- [SUB-07-3] 자산 탭 화면 ---
@@ -5665,15 +6006,18 @@
         `).join('');
 
         container.innerHTML = `
-          <div style="display:flex; gap:6px; margin-bottom:12px;">
-            <input type="text" id="newCatNameInput" class="input" placeholder="새 항목 이름 입력" maxlength="20" />
-            <button type="button" class="btn btn-dark" id="btnAddNewCat" style="min-height:44px;">추가</button>
+          <div class="manage-section-header">
+            <span class="manage-section-count tabular">${mtab === 'incomeCat' ? '수입' : '지출'} 카테고리 · ${items.length}개</span>
+            <button type="button" class="manage-pill-add-btn" id="btnAddNewCat">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>추가</span>
+            </button>
           </div>
           <div id="manageSortList" style="display:flex; flex-direction:column; gap:6px;">${rows}</div>
         `;
 
         document.getElementById('btnAddNewCat').addEventListener('click', () => {
-          addCategory(listKey, document.getElementById('newCatNameInput').value);
+          openCatEditModal(listKey, null);
         });
         container.querySelectorAll('[data-edit-cat]').forEach(btn => {
           btn.addEventListener('click', () => openCatEditModal(listKey, btn.dataset.editCat));
@@ -5690,7 +6034,7 @@
           const catTotal = assetsInCat.reduce((s, a) => s + (Number(a.balance) || 0), 0);
 
           const assetRowsHTML = assetsInCat.length === 0
-            ? `<div class="asset-folder-empty">폴더가 비어 있습니다. 우측 상단 <strong>+ 자산</strong>으로 추가하세요.</div>`
+            ? `<div class="asset-folder-empty">폴더가 비어 있습니다. 우측 상단 <strong>+</strong> 버튼으로 추가하세요.</div>`
             : assetsInCat.map(a => `
                 <div class="manage-item">
                   <div class="drag-handle item-drag-handle" aria-label="자산 순서 이동" title="드래그하여 순서 변경">
@@ -5721,8 +6065,10 @@
                   </div>
                 </div>
                 <div class="manage-item-btns">
-                  <button type="button" class="mini-btn" data-add-in-cat="${esc(cat.id)}" style="min-height:32px; padding:0 8px;">+ 자산</button>
-                  <button type="button" class="icon-action-btn" data-edit-folder="${esc(cat.id)}" aria-label="폴더 편집">
+                  <button type="button" class="icon-action-btn" data-add-in-cat="${esc(cat.id)}" aria-label="자산 추가" title="자산 추가">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                  <button type="button" class="icon-action-btn" data-edit-folder="${esc(cat.id)}" aria-label="폴더 편집" title="폴더 편집">
                     <svg class="icon-sm"><use href="#ico-edit"></use></svg>
                   </button>
                 </div>
@@ -5733,15 +6079,18 @@
         }).join('');
 
         container.innerHTML = `
-          <div style="display:flex; gap:6px; margin-bottom:12px;">
-            <input type="text" id="newFolderNameInput" class="input" placeholder="새 자산 폴더(카테고리) 이름" maxlength="20" />
-            <button type="button" class="btn btn-dark" id="btnAddNewFolder" style="min-height:44px;">폴더 추가</button>
+          <div class="manage-section-header">
+            <span class="manage-section-count tabular">자산 폴더 · ${appData.assetCategories.length}개</span>
+            <button type="button" class="manage-pill-add-btn" id="btnAddNewFolder">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>폴더 추가</span>
+            </button>
           </div>
           <div id="assetFolderList" class="asset-folder-list">${foldersHTML}</div>
         `;
 
         document.getElementById('btnAddNewFolder').addEventListener('click', () => {
-          addCategory('assetCategories', document.getElementById('newFolderNameInput').value);
+          openCatEditModal('assetCategories', null);
         });
         container.querySelectorAll('[data-add-in-cat]').forEach(btn => {
           btn.addEventListener('click', () => openAssetEditModal(null, btn.dataset.addInCat));
@@ -5782,7 +6131,7 @@
               <span></span><span></span>
             </div>
             <div class="manage-item-info">
-              <div class="manage-item-name" style="${item.enabled ? '' : 'opacity:0.48;'}">${esc(item.label)}</div>
+              <div class="manage-item-name" style="transition:opacity 0.18s ease; ${item.enabled ? '' : 'opacity:0.48;'}">${esc(item.label)}</div>
             </div>
             <div class="manage-item-btns">
               <label class="toggle-switch" aria-label="${esc(item.label)} 표시 여부">
@@ -5806,7 +6155,8 @@
             const target = next.find(x => x.id === chk.dataset.scfgToggle);
             if (target) target.enabled = chk.checked;
             saveStatsConfig(next);
-            renderManageContent();
+            const nameEl = chk.closest('.manage-item')?.querySelector('.manage-item-name');
+            if (nameEl) nameEl.style.opacity = chk.checked ? '' : '0.48';
           });
         });
 
@@ -6114,12 +6464,8 @@
         if (catDd && catDd.classList.contains('open') && !catDd.contains(e.target)) {
           closeAssetCatDropdown();
         }
-        const comboBox = document.getElementById('comboChartBox');
-        const comboTooltip = document.getElementById('comboTooltip');
-        if (comboBox && comboTooltip && comboTooltip.classList.contains('visible') && !comboBox.contains(e.target)) {
-          comboTooltip.classList.remove('visible');
-          comboBox.querySelectorAll('.combo-hit.is-active').forEach(h => h.classList.remove('is-active'));
-        }
+        hideChartTooltipOutside(e.target, 'comboChartBox', 'comboTooltip');
+        hideChartTooltipOutside(e.target, 'trendChartBox', 'trendTooltip');
       });
 
       document.addEventListener('keydown', (e) => {
@@ -6136,9 +6482,11 @@
       document.getElementById('btnSaveCatEdit').addEventListener('click', () => {
         const draft = uiState.catEditDraft;
         if (!draft) return;
-        if (renameCategory(draft.listKey, draft.id, document.getElementById('catEditNameInput').value)) {
-          closeCatEditModal();
-        }
+        const name = document.getElementById('catEditNameInput').value;
+        const ok = draft.id
+          ? renameCategory(draft.listKey, draft.id, name)
+          : addCategory(draft.listKey, name);
+        if (ok) closeCatEditModal();
       });
       document.getElementById('btnDeleteCatInModal').addEventListener('click', () => {
         const draft = uiState.catEditDraft;
