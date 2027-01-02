@@ -1114,16 +1114,26 @@
       font-weight: 700;
       color: var(--text-muted);
       padding-bottom: 8px;
-      border-bottom: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border);
     }
     .cal-weekdays span:first-child { color: var(--accent-expense); }
     .cal-weekdays span:last-child { color: #2563EB; }
 
     .cal-grid {
+      display: flex;
+      flex-direction: column;
+      margin-top: 4px;
+    }
+
+    .cal-week {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 4px;
-      margin-top: 8px;
+      padding: 4px 0;
+    }
+
+    .cal-week + .cal-week {
+      border-top: 1px solid var(--border-light);
     }
 
     .cal-cell {
@@ -1172,9 +1182,12 @@
     .cal-day-num {
       width: 22px;
       height: 22px;
+      flex-shrink: 0;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
+      line-height: 1;
+      padding-top: 0.5px;
       color: var(--text-primary);
       display: inline-flex;
       align-items: center;
@@ -1425,7 +1438,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 14px;
+      padding: 10px 14px;
       background: var(--bg-subtle);
       border-bottom: 1px solid var(--border-light);
       font-size: 12px;
@@ -2839,8 +2852,16 @@
       </div>
       <div class="modal-body">
         <div class="field-group">
-          <label class="field-label" for="assetCatSelect">자산 카테고리</label>
-          <select id="assetCatSelect" class="select"></select>
+          <span class="field-label" id="assetCatLabel">자산 카테고리</span>
+          <div class="asset-dd" id="assetCatDropdown">
+            <button type="button" class="asset-dd-trigger" id="assetCatTrigger" aria-labelledby="assetCatLabel" aria-haspopup="listbox" aria-expanded="false">
+              <span class="asset-dd-trigger-left">
+                <span class="asset-dd-trigger-text" id="assetCatTriggerText">선택 안 됨</span>
+              </span>
+              <svg class="asset-dd-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="asset-dd-menu" role="listbox" id="assetCatMenu"></div>
+          </div>
         </div>
         <div class="field-group">
           <label class="field-label" for="assetNameInput">은행 / 계좌 / 카드명</label>
@@ -3077,6 +3098,49 @@
         curDd.classList.remove('open');
         if (curTrigger) curTrigger.setAttribute('aria-expanded', 'false');
       }
+    }
+
+    function closeAssetCatDropdown() {
+      const dd = document.getElementById('assetCatDropdown');
+      const trigger = document.getElementById('assetCatTrigger');
+      if (dd && dd.classList.contains('open')) {
+        dd.classList.remove('open');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    let selectedAssetCatId = '';
+
+    function renderAssetCatDropdown(selectedId) {
+      selectedAssetCatId = selectedId || appData.assetCategories[0]?.id || '';
+      const triggerText = document.getElementById('assetCatTriggerText');
+      const menu = document.getElementById('assetCatMenu');
+      if (!triggerText || !menu) return;
+
+      const currentCat = appData.assetCategories.find(c => c.id === selectedAssetCatId) || appData.assetCategories[0];
+      selectedAssetCatId = currentCat ? currentCat.id : '';
+      triggerText.textContent = currentCat ? currentCat.name : '선택 안 됨';
+
+      const checkSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 6 9 17l-5-5"/></svg>';
+      menu.innerHTML = appData.assetCategories.map(c => {
+        const isSel = c.id === selectedAssetCatId;
+        return `
+          <button type="button" class="asset-dd-option ${isSel ? 'selected' : ''}" role="option" aria-selected="${isSel}" data-pick-asset-cat="${esc(c.id)}">
+            <span class="asset-dd-option-left">
+              <span>${esc(c.name)}</span>
+            </span>
+            ${isSel ? checkSvg : ''}
+          </button>
+        `;
+      }).join('');
+
+      menu.querySelectorAll('[data-pick-asset-cat]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          renderAssetCatDropdown(btn.dataset.pickAssetCat);
+          closeAssetCatDropdown();
+        });
+      });
     }
 
     function bindSummaryCardToggle(cardId, stateKey) {
@@ -4307,13 +4371,18 @@
             </div>
           `;
 
+          const weeks = [];
+          for (let i = 0; i < cells.length; i += 7) {
+            weeks.push(`<div class="cal-week">${cells.slice(i, i + 7).join('')}</div>`);
+          }
+
           rightColHTML = `
             <div class="card">
               ${modeSwitchHTML}
               <div class="cal-weekdays">
                 <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
               </div>
-              <div class="cal-grid">${cells.join('')}</div>
+              <div class="cal-grid">${weeks.join('')}</div>
             </div>
             ${selDetailHTML}
           `;
@@ -5336,8 +5405,7 @@
 
     function openAssetEditModal(assetId = null, defaultCatId = null) {
       uiState.assetEditId = assetId;
-      const select = document.getElementById('assetCatSelect');
-      select.innerHTML = appData.assetCategories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+      closeAssetCatDropdown();
       const delBtn = document.getElementById('btnDeleteAssetInModal');
       const viewTxBtn = document.getElementById('btnViewAssetTx');
 
@@ -5346,7 +5414,7 @@
         const asset = appData.assets.find(a => a.id === assetId);
         if (!asset) return;
         document.getElementById('assetEditModalTitle').textContent = '자산 수정 / 잔액 조정';
-        select.value = asset.categoryId;
+        renderAssetCatDropdown(asset.categoryId);
         document.getElementById('assetNameInput').value = asset.name;
         document.getElementById('assetBalanceInput').value = String(asset.balance);
         availToggle.checked = !asset.isHidden;
@@ -5354,7 +5422,7 @@
         viewTxBtn.classList.remove('hidden');
       } else {
         document.getElementById('assetEditModalTitle').textContent = '자산 항목 추가';
-        select.value = defaultCatId || appData.assetCategories[0]?.id || '';
+        renderAssetCatDropdown(defaultCatId || appData.assetCategories[0]?.id || '');
         document.getElementById('assetNameInput').value = '';
         document.getElementById('assetBalanceInput').value = '0';
         availToggle.checked = true;
@@ -5366,6 +5434,7 @@
     }
 
     function closeAssetEditModal() {
+      closeAssetCatDropdown();
       setModalOpen('assetEditModal', false);
     }
 
@@ -5517,12 +5586,22 @@
       document.getElementById('btnCancelAssetEdit').addEventListener('click', closeAssetEditModal);
       document.getElementById('assetEditModal').addEventListener('click', (e) => {
         if (e.target.id === 'assetEditModal') closeAssetEditModal();
+        else closeAssetCatDropdown();
+      });
+      document.getElementById('assetCatTrigger').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const dd = document.getElementById('assetCatDropdown');
+        const trigger = document.getElementById('assetCatTrigger');
+        if (!dd || !trigger) return;
+        const willOpen = !dd.classList.contains('open');
+        dd.classList.toggle('open', willOpen);
+        trigger.setAttribute('aria-expanded', String(willOpen));
       });
       document.getElementById('assetAvailableToggle').addEventListener('change', syncAssetAvailableUI);
 
       document.getElementById('btnSaveAssetEdit').addEventListener('click', () => {
         const name = document.getElementById('assetNameInput').value.trim();
-        const categoryId = document.getElementById('assetCatSelect').value;
+        const categoryId = selectedAssetCatId || appData.assetCategories[0]?.id || '';
         const balance = Math.round(Number(document.getElementById('assetBalanceInput').value) || 0);
         const isHidden = !document.getElementById('assetAvailableToggle').checked;
         if (!name) {
@@ -5561,10 +5640,17 @@
         if (curDd && curDd.classList.contains('open') && !curDd.contains(e.target)) {
           closeLedgerAssetDropdown();
         }
+        const catDd = document.getElementById('assetCatDropdown');
+        if (catDd && catDd.classList.contains('open') && !catDd.contains(e.target)) {
+          closeAssetCatDropdown();
+        }
       });
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeLedgerAssetDropdown();
+        if (e.key === 'Escape') {
+          closeLedgerAssetDropdown();
+          closeAssetCatDropdown();
+        }
       });
 	  document.getElementById('btnCloseCatEditModal').addEventListener('click', closeCatEditModal);
       document.getElementById('btnCancelCatEdit').addEventListener('click', closeCatEditModal);
