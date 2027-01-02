@@ -278,6 +278,21 @@
       min-width: 0;
     }
 
+    .tab-panel:not(.hidden) {
+      animation: tabFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    @keyframes tabFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(7px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     /* 모바일 헤더 (모바일 전용) */
     .mobile-header {
       position: sticky;
@@ -473,7 +488,7 @@
         display: inline-flex !important;
       }
       .main-area {
-        padding: 16px 16px 104px;
+        padding: 16px 16px 148px;
         max-width: 100%;
       }
       .ledger-grid {
@@ -584,11 +599,25 @@
       justify-content: center;
       color: var(--text-primary);
     }
-
-    .period-nav-btn:active {
-      background: var(--bg-subtle);
+	
+	.period-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+      pointer-events: none;
     }
 
+    #periodLabelBtn:disabled {
+      opacity: 1;
+      color: var(--text-primary);
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .period-nav.is-disabled .period-label {
+      cursor: default;
+      pointer-events: none;
+    }
+	
     .period-label {
       flex: 1;
       min-width: 0;
@@ -655,16 +684,24 @@
       cursor: pointer;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      transition: padding 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 13px 20px;
     }
 
     .dark-card.ledger-summary-card .summary-net-label {
       flex: 0 0 100%;
       margin-bottom: 4px;
       white-space: nowrap;
-      transition: margin 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dark-card.ledger-summary-card.is-label-fading .summary-net-label {
+      animation: summaryLabelFadeIn 0.24s ease both;
+    }
+
+    @keyframes summaryLabelFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
 
     .dark-card.ledger-summary-card .summary-net-value {
@@ -689,12 +726,13 @@
     }
 
     .dark-card.ledger-summary-card.compact {
-      padding: 13px 18px;
+      padding: 13px 20px;
       flex-wrap: nowrap;
     }
-
+	
     .dark-card.ledger-summary-card.compact .summary-net-label {
       flex: 0 0 auto;
+      align-self: center;
       margin-right: 12px;
       margin-bottom: 0;
     }
@@ -729,6 +767,8 @@
       inset: 0;
       z-index: 55;
       background: rgba(17, 19, 21, 0.5);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
       animation: fadeIn 0.14s ease;
     }
 
@@ -766,6 +806,7 @@
 	.date-sort-btn {
       height: 30px;
       min-width: 30px;
+      transform-origin: left center;
       padding: 0;
       border-radius: 999px;
       border: none;
@@ -820,10 +861,25 @@
       color: #FFFFFF;
     }
 
+    .date-sort-btn.animate-out {
+      animation: sortPillCollapse 0.20s cubic-bezier(0.22, 1, 0.36, 1) both;
+      pointer-events: none;
+    }
+
+    .date-sort-btn.animate-out .sort-label {
+      overflow: hidden;
+      animation: sortLabelHide 0.20s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
     .date-group.is-sorting .date-add-btn,
+    .date-group.is-sorting .date-header-left > svg,
     .date-sort-btn:disabled {
       opacity: 0.25;
       pointer-events: none;
+    }
+
+    .date-group.is-sorting .date-group-header {
+      cursor: default !important;
     }
 
     @keyframes sortPillExpand {
@@ -839,6 +895,21 @@
       }
     }
 
+    @keyframes sortPillCollapse {
+      from {
+        background: var(--bg-dark);
+        color: #FFFFFF;
+        padding: 0 10px 0 8px;
+        gap: 3px;
+      }
+      to {
+        background: var(--bg-dark);
+        color: #FFFFFF;
+        padding: 0 8px;
+        gap: 0;
+      }
+    }
+
     @keyframes sortLabelReveal {
       from {
         max-width: 0;
@@ -847,6 +918,15 @@
       to {
         max-width: 34px;
         opacity: 1;
+      }
+    }
+
+    @keyframes sortLabelHide {
+      from {
+        max-width: 34px;
+      }
+      to {
+        max-width: 0;
       }
     }
 
@@ -917,14 +997,30 @@
 	.scope-badge {
       display: inline-flex;
       align-items: center;
-      padding: 2px 7px;
-      border-radius: 6px;
+      justify-content: center;
+      min-height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--bg-dark);
       background: var(--bg-dark);
       color: #FFFFFF;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
-      margin-right: 6px;
+      margin-right: 8px;
       vertical-align: middle;
+      cursor: pointer;
+    }
+
+    .scope-badge.inactive {
+      background: transparent;
+      color: var(--text-muted);
+      border-color: currentColor;
+    }
+
+    .text-toggle-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+      pointer-events: none;
     }
 
     .text-toggle-btn {
@@ -943,6 +1039,21 @@
 	
     .text-toggle-btn:hover {
       background: var(--bg-subtle);
+    }
+
+	.text-toggle-btn.btn-reset-pill {
+      background: transparent;
+      border: 1px solid var(--text-secondary);
+      border-radius: 999px;
+      padding: 0 10px;
+      min-height: 26px;
+      color: var(--text-secondary);
+    }
+
+    .text-toggle-btn.btn-reset-pill:hover {
+      background: transparent;
+      border-color: var(--bg-dark);
+      color: var(--text-primary);
     }
 
     .date-header-left {
@@ -1083,6 +1194,7 @@
 
     .cal-amt.in { color: var(--accent-income); }
     .cal-amt.out { color: var(--accent-expense); }
+	.cal-amt.tr { color: var(--text-muted); }
 
     .year-cal-grid {
       display: grid;
@@ -1183,6 +1295,122 @@
       border-color: var(--bg-dark);
     }
 
+    /* 커스텀 자산 필터 드롭다운 */
+    .asset-dd {
+      position: relative;
+      min-width: 0;
+    }
+
+    .asset-dd-trigger {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 10px 0 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      text-align: left;
+      transition: border-color 0.12s ease;
+    }
+
+    .asset-dd.open .asset-dd-trigger {
+      border-color: var(--bg-dark);
+    }
+
+    .asset-dd-trigger-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .asset-dd-trigger-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .asset-dd-chevron {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: var(--text-muted);
+      transition: transform 0.15s ease;
+    }
+
+    .asset-dd.open .asset-dd-chevron {
+      transform: rotate(180deg);
+    }
+
+    .asset-dd-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: max(100%, 210px);
+      max-height: 280px;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      padding: 6px;
+      z-index: 50;
+    }
+
+    .asset-dd.open .asset-dd-menu {
+      display: block;
+      animation: fadeIn 0.12s ease;
+    }
+
+    .asset-dd-group {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 8px 8px 4px;
+    }
+
+    .asset-dd-option {
+      width: 100%;
+      min-height: 38px;
+      padding: 0 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: left;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .asset-dd-option:hover {
+        background: var(--bg-subtle);
+      }
+    }
+
+    .asset-dd-option.selected {
+      background: var(--bg-subtle);
+      font-weight: 800;
+    }
+
+    .asset-dd-option-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
     /* 내역 리스트 */
     .date-group {
       background: var(--bg-card);
@@ -1197,7 +1425,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 14px;
+      padding: 8px 14px;
       background: var(--bg-subtle);
       border-bottom: 1px solid var(--border-light);
       font-size: 12px;
@@ -1320,6 +1548,25 @@
 
     .asset-group-card.is-collapsed .asset-group-header {
       border-bottom: none;
+    }
+
+    .date-group.is-collapsed .date-group-header {
+      border-bottom-color: transparent;
+    }
+
+    .accordion-collapse {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .accordion-collapse.is-collapsed {
+      grid-template-rows: 0fr;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+      min-height: 0;
     }
 
     .asset-group-title {
@@ -1601,21 +1848,35 @@
     .btn-ghost { background: var(--bg-subtle); color: var(--text-primary); }
     .btn-danger { background: var(--accent-expense-bg); color: var(--accent-expense); border: 1px solid #FECACA; }
 
-    /* 모달 (기본 display: none, .active 클래스일 때만 표시) */
+    /* 모달 열림 시 뒷배경 스크롤 잠금 */
+    html.modal-open {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    /* 모달 (기본 숨김, .active 클래스일 때 부드럽게 표시·종료) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 100;
       background: rgba(17, 19, 21, 0.56);
-      display: none;
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      display: flex;
       align-items: flex-end;
       justify-content: center;
       padding: 0;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      overscroll-behavior: contain;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
     }
 
     .modal-backdrop.active {
-      display: flex;
-      animation: fadeIn 0.16s ease;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     #confirmModal {
@@ -1625,7 +1886,11 @@
 
     #confirmModal .modal-sheet {
       border-radius: 22px;
-      animation: fadeIn 0.16s ease;
+      transform: scale(0.95);
+    }
+
+    #confirmModal.active .modal-sheet {
+      transform: scale(1);
     }
 
     @media (min-width: 600px) {
@@ -1645,7 +1910,14 @@
       flex-direction: column;
       overflow: hidden;
       box-shadow: var(--shadow-lg);
-      animation: slideUp 0.18s ease;
+      opacity: 0;
+      transform: translateY(64px);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.12s ease;
+    }
+
+    .modal-backdrop.active .modal-sheet {
+      opacity: 1;
+      transform: translateY(0);
     }
 
 	/* 설정(관리) 모달 높이 고정: 탭 전환 시 덜컥거림 방지 */
@@ -1681,6 +1953,7 @@
     .modal-body {
       padding: 14px 16px 20px;
       overflow-y: auto;
+      overscroll-behavior: contain;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -1755,16 +2028,53 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.05s ease, border-color 0.05s ease, color 0.05s ease;
     }
 
-    .chip-btn:active {
-      background: var(--bg-subtle);
-      color: var(--text-primary);
-      transform: scale(0.96);
+    @media (hover: hover) and (pointer: fine) {
+      .chip-btn:hover {
+        background: var(--bg-subtle);
+        border-color: #D1D5DB;
+        color: var(--text-primary);
+      }
+    }
+
+    .chip-btn.is-tapped {
+      animation: chipTap 0.08s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes chipTap {
+      0% { transform: scale(1); }
+      40% { transform: scale(0.93); background: #E5E7EB; border-color: #9CA3AF; }
+      100% { transform: scale(1); }
     }
 
     .chip-btn[data-chip="clear"] {
       margin-left: auto;
+      background: #FFFFFF;
+      border: 1.5px solid var(--bg-dark);
+      color: var(--text-primary);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .chip-btn[data-chip="clear"]:hover {
+        background: var(--bg-subtle);
+        border-color: var(--bg-dark);
+        color: var(--text-primary);
+      }
+    }
+
+    .chip-btn[data-chip="clear"].is-tapped {
+      animation: chipTapClear 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes chipTapClear {
+      0% { transform: scale(1); background: #FFFFFF; }
+      20% { transform: scale(0.93); background: #E5E7EB; border-color: var(--bg-dark); }
+      65% { transform: scale(0.98); background: #E5E7EB; border-color: var(--bg-dark); }
+      100% { transform: scale(1); background: #FFFFFF; }
     }
 
     .keypad {
@@ -1869,10 +2179,34 @@
     }
 
     .acc-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: 0;
+      pointer-events: none;
+      transition: grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.18s ease,
+                  margin-top 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .acc-panel.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 6px;
+      pointer-events: auto;
+    }
+
+    #recordModal.no-acc-transition .acc-panel,
+    #recordModal.no-acc-transition .acc-header-box {
+      transition: none !important;
+    }
+
+    .acc-panel-inner {
+      overflow: hidden;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-top: 6px;
     }
 
     .folder-chip-row {
@@ -2014,10 +2348,6 @@
       pointer-events: none;
     }
 
-    .drag-handle span:nth-child(3) {
-      display: none;
-    }
-
     .folder-drag-handle {
       color: #6B7280;
     }
@@ -2135,11 +2465,6 @@
       from { opacity: 0; }
       to { opacity: 1; }
     }
-
-    @keyframes slideUp {
-      from { transform: translateY(20px); opacity: 0.85; }
-      to { transform: translateY(0); opacity: 1; }
-    }
 	
 	.slide-host {
       overflow: hidden;
@@ -2190,15 +2515,19 @@
       transition: opacity 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
     }
 
-    .today-jump-chip:active {
-      background: var(--bg-subtle);
-      transform: scale(0.96);
-    }
-
     .today-jump-chip.is-hidden {
       opacity: 0.32;
       pointer-events: none;
       color: var(--text-muted);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
@@ -2534,6 +2863,7 @@
             </span>
           </label>
         </div>
+        <button type="button" class="btn btn-block asset-manage-outline-btn hidden" id="btnViewAssetTx">이 자산의 전체 내역 보기</button>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-danger hidden" id="btnDeleteAssetInModal" style="flex:0.45;">삭제</button>
@@ -2645,6 +2975,8 @@
       filterType: 'all',
       filterAsset: 'all',
       searchQuery: '',
+      globalScope: false,
+      globalScopeAutoUsed: false,
       searchRenderLimit: 100,
       collapsedDates: [],
       collapsedAssetFolders: [],
@@ -2656,8 +2988,9 @@
 	  summaryCompact: false,
       assetsSummaryCompact: false,
       pickerYear: new Date().getFullYear(),
-	  sortingDates: [],
+	  sortingDate: null,
 	  justActivatedSortDate: null,
+	  justDeactivatedSortDate: null,
 	  slideDir: null, // 'prev' | 'next' | null
       recordDraft: { editId: null, type: 'expense', date: '', amountStr: '0', categoryId: '', assetId: '', toAssetId: '', memo: '' },
 	  recordStep: 'amount', // 'amount' | 'category' | 'asset' | 'toAsset' | 'none'
@@ -2726,17 +3059,49 @@
       setTimeout(() => el.remove(), 2400);
     }
 
+    function syncBodyScrollLock() {
+      const hasOpenModal = Boolean(document.querySelector('.modal-backdrop.active'));
+      document.documentElement.classList.toggle('modal-open', hasOpenModal);
+    }
+
+    function setModalOpen(id, isOpen) {
+      const modal = document.getElementById(id);
+      if (modal) modal.classList.toggle('active', isOpen);
+      syncBodyScrollLock();
+    }
+
+    function closeLedgerAssetDropdown() {
+      const curDd = document.getElementById('ledgerAssetDropdown');
+      const curTrigger = document.getElementById('ledgerAssetTrigger');
+      if (curDd && curDd.classList.contains('open')) {
+        curDd.classList.remove('open');
+        if (curTrigger) curTrigger.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function bindSummaryCardToggle(cardId, stateKey) {
+      const cardEl = document.getElementById(cardId);
+      if (!cardEl) return;
+      cardEl.addEventListener('click', () => {
+        uiState[stateKey] = !uiState[stateKey];
+        cardEl.classList.toggle('compact', uiState[stateKey]);
+        cardEl.classList.remove('is-label-fading');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('is-label-fading');
+      });
+    }
+
     function openConfirm(title, message, okLabel, onOk) {
       document.getElementById('confirmModalTitle').textContent = title;
       document.getElementById('confirmModalMessage').textContent = message;
       document.getElementById('btnConfirmOk').textContent = okLabel || '계속';
       uiState.confirmCallback = onOk;
-      document.getElementById('confirmModal').classList.add('active');
+      setModalOpen('confirmModal', true);
     }
 
     function closeConfirm() {
       uiState.confirmCallback = null;
-      document.getElementById('confirmModal').classList.remove('active');
+      setModalOpen('confirmModal', false);
     }
 
     function findCategoryName(type, id) {
@@ -2750,6 +3115,33 @@
       return found ? found.name : '삭제된 자산';
     }
 
+	function resetUIState() {
+      uiState.filterType = 'all';
+      uiState.filterAsset = 'all';
+      uiState.searchQuery = '';
+      uiState.globalScope = false;
+      uiState.globalScopeAutoUsed = false;
+      uiState.searchRenderLimit = 100;
+      uiState.collapsedDates = [];
+      uiState.collapsedAssetFolders = [];
+      uiState.sortingDate = null;
+      uiState.selectedCalDate = formatDateYMD(new Date());
+      uiState.assetEditId = null;
+      uiState.catEditDraft = null;
+    }
+	
+	function applyNewAppData(nextData, toastMsg) {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (_) {}
+      appData = nextData;
+      resetUIState();
+      saveData();
+      renderAll();
+      renderManageContent();
+      if (toastMsg) showToast(toastMsg);
+    }
+	
     /* === [SEC-05] 브라우저 저장 및 JSON 백업 ===
      * 요약: 모든 변경 사항을 localStorage에 자동 저장하고, JSON 내보내기/검증/불러오기를 처리합니다.
      * - [SUB-05-1] localStorage 자동 저장
@@ -2833,38 +3225,14 @@
             '기존 데이터가 모두 삭제되고 불러온 JSON 데이터로 완전히 대체됩니다. 계속하시겠습니까?',
             '덮어쓰기',
             () => {
-              // 1. 기존 브라우저 내부저장소 데이터 완전히 삭제
-              try {
-                localStorage.removeItem(STORAGE_KEY);
-              } catch (_) {}
-
-              // 2. 불러온 JSON의 핵심 데이터만 새 객체로 교체 (이전 참조/찌꺼기 제거)
-              appData = {
+              applyNewAppData({
                 version: parsed.version ?? 1,
                 incomeCategories: Array.isArray(parsed.incomeCategories) ? parsed.incomeCategories : [],
                 expenseCategories: Array.isArray(parsed.expenseCategories) ? parsed.expenseCategories : [],
                 assetCategories: Array.isArray(parsed.assetCategories) ? parsed.assetCategories : [],
                 assets: Array.isArray(parsed.assets) ? parsed.assets : [],
                 transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
-              };
-
-              // 3. 필터·검색어·편집 중이던 임시 상태 초기화
-              uiState.filterType = 'all';
-              uiState.filterAsset = 'all';
-              uiState.searchQuery = '';
-              uiState.searchRenderLimit = 100;
-              uiState.collapsedDates = [];
-              uiState.collapsedAssetFolders = [];
-              uiState.sortingDates = [];
-              uiState.selectedCalDate = formatDateYMD(new Date());
-              uiState.assetEditId = null;
-              uiState.catEditDraft = null;
-
-              // 4. 새 데이터만 저장 및 화면 다시 그리기
-              saveData();
-              renderAll();
-              renderManageContent();
-              showToast('기존 데이터를 비우고 백업 데이터를 복원했습니다.');
+              }, '기존 데이터를 비우고 백업 데이터를 복원했습니다.');
             }
           );
         } catch (err) {
@@ -3187,12 +3555,12 @@
       };
       document.getElementById('catEditModalTitle').textContent = titleMap[listKey] || '카테고리 편집';
       document.getElementById('catEditNameInput').value = item.name;
-      document.getElementById('catEditModal').classList.add('active');
+      setModalOpen('catEditModal', true);
     }
 
     function closeCatEditModal() {
       uiState.catEditDraft = null;
-      document.getElementById('catEditModal').classList.remove('active');
+      setModalOpen('catEditModal', false);
     }
 
     function deleteCategory(listKey, id) {
@@ -3204,11 +3572,19 @@
         showToast('이 카테고리에 속한 자산이 있어 삭제할 수 없습니다.');
         return;
       }
-      appData[listKey] = appData[listKey].filter(c => c.id !== id);
-      saveData();
-      renderAll();
-      renderManageContent();
-      showToast('항목을 삭제했습니다.');
+      const target = appData[listKey].find(c => c.id === id);
+      const targetName = target ? `'${target.name}'` : '이';
+      const title = listKey === 'assetCategories' ? '자산 폴더 삭제' : '카테고리 삭제';
+      const message = listKey === 'assetCategories'
+        ? `${targetName} 자산 폴더를 삭제하시겠습니까?`
+        : `${targetName} 카테고리를 삭제하시겠습니까? 기존 거래 내역은 "미분류"로 유지됩니다.`;
+      openConfirm(title, message, '삭제', () => {
+        appData[listKey] = appData[listKey].filter(c => c.id !== id);
+        saveData();
+        renderAll();
+        renderManageContent();
+        showToast('항목을 삭제했습니다.');
+      });
     }
 
     function deleteAssetItem(assetId) {
@@ -3283,15 +3659,15 @@
       if (mode === 'year') d.setFullYear(d.getFullYear() + dir);
       else d.setMonth(d.getMonth() + dir);
       uiState.anchorDate = d;
-      uiState.sortingDates = [];
+      uiState.sortingDate = null;
     }
 
     function getFilteredTransactions() {
       const { start, end } = getPeriodRange(uiState.periodMode, uiState.anchorDate);
       const q = uiState.searchQuery.trim().toLowerCase();
-      const isGlobalSearch = q.length > 0;
+      const isGlobal = uiState.globalScope;
       return appData.transactions.filter(tx => {
-        if (!isGlobalSearch && (tx.date < start || tx.date > end)) return false;
+        if (!isGlobal && (tx.date < start || tx.date > end)) return false;
         if (uiState.filterType !== 'all' && tx.type !== uiState.filterType) return false;
         if (uiState.filterAsset !== 'all') {
           const matchFrom = tx.assetId === uiState.filterAsset;
@@ -3441,22 +3817,54 @@
       }, true);
     }
 
-	function buildTxOrderRowHTML(tx, date, idx, total, isSorting) {
+	function buildTxOrderRowHTML(tx, isSorting) {
       if (!isSorting) return buildTxRowHTML(tx);
       return `
         <div class="tx-order-wrap" data-tx-id="${esc(tx.id)}">
           ${buildTxRowHTML(tx)}
           <div class="drag-handle" aria-label="드래그하여 순서 이동" title="드래그하여 순서 변경">
-            <span></span><span></span><span></span>
+            <span></span><span></span>
           </div>
         </div>
       `;
     }
 
+    const SORT_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M8 6v12m0 0-3-3m3 3 3-3M16 18V6m0 0-3 3m3-3 3 3"/></svg>';
+    const SORT_DONE_HTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 6 9 17l-5-5"/></svg><span class="sort-label">완료</span>';
+
+    function buildSortBtnHTML(date, isSorting, canSort) {
+      const isActivating = isSorting && uiState.justActivatedSortDate === date;
+      const isDeactivating = !isSorting && uiState.justDeactivatedSortDate === date;
+      const cls = ['date-sort-btn', isSorting ? 'active' : '', isActivating ? 'animate-in' : '', isDeactivating ? 'animate-out' : ''].filter(Boolean).join(' ');
+      const title = isSorting ? '정렬 완료' : canSort ? '순서 변경' : '정렬할 내역이 부족합니다';
+      const label = isSorting ? '정렬 완료' : '순서 변경';
+      return `<button type="button" class="${cls}" data-toggle-sort-date="${esc(date)}" ${canSort ? '' : 'disabled'} title="${title}" aria-label="${label}">${isSorting || isDeactivating ? SORT_DONE_HTML : SORT_ICON_SVG}</button>`;
+    }
+
+    function finishSortMode(date, onUpdate) {
+      uiState.sortingDate = null;
+      uiState.justActivatedSortDate = null;
+      uiState.justDeactivatedSortDate = date;
+      syncSortBackdrop();
+      onUpdate();
+      setTimeout(() => {
+        if (uiState.justDeactivatedSortDate !== date) return;
+        uiState.justDeactivatedSortDate = null;
+        const targetBtn = document.querySelector(`[data-toggle-sort-date="${date}"]`);
+        if (targetBtn && !targetBtn.classList.contains('active')) {
+          targetBtn.style.transition = 'none';
+          targetBtn.classList.remove('animate-out');
+          targetBtn.innerHTML = SORT_ICON_SVG;
+          void targetBtn.offsetWidth;
+          targetBtn.style.transition = '';
+        }
+      }, 100);
+    }
+
     function syncSortBackdrop() {
       const backdrop = document.getElementById('sortDimBackdrop');
       if (!backdrop) return;
-      backdrop.classList.toggle('hidden', uiState.sortingDates.length === 0);
+      backdrop.classList.toggle('hidden', !uiState.sortingDate);
     }
 
     function bindTxOrderEvents(containerEl, onUpdate) {
@@ -3466,11 +3874,32 @@
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           const d = btn.dataset.toggleSortDate;
-          const willActivate = !uiState.sortingDates.includes(d);
-          uiState.sortingDates = willActivate ? [d] : [];
-          uiState.justActivatedSortDate = willActivate ? d : null;
+          const willActivate = uiState.sortingDate !== d;
+          if (!willActivate) {
+            finishSortMode(d, onUpdate);
+            return;
+          }
+          const collapsedIdx = uiState.collapsedDates.indexOf(d);
+          const wasCollapsed = collapsedIdx !== -1;
+          if (wasCollapsed) uiState.collapsedDates.splice(collapsedIdx, 1);
+          uiState.sortingDate = d;
+          uiState.justActivatedSortDate = d;
+          uiState.justDeactivatedSortDate = null;
           syncSortBackdrop();
           onUpdate();
+          if (wasCollapsed) {
+            const groupEl = containerEl.querySelector(`[data-toggle-date="${d}"]`)?.closest('.date-group');
+            const collapseEl = groupEl?.querySelector('.accordion-collapse');
+            if (groupEl && collapseEl) {
+              collapseEl.style.transition = 'none';
+              collapseEl.classList.add('is-collapsed');
+              void collapseEl.offsetHeight;
+              collapseEl.style.transition = '';
+              requestAnimationFrame(() => {
+                collapseEl.classList.remove('is-collapsed');
+              });
+            }
+          }
           uiState.justActivatedSortDate = null;
         });
       });
@@ -3520,11 +3949,11 @@
     function openMonthPickerModal() {
       uiState.pickerYear = uiState.anchorDate.getFullYear();
       syncMonthPickerUI();
-      document.getElementById('monthPickerModal').classList.add('active');
+      setModalOpen('monthPickerModal', true);
     }
 
     function closeMonthPickerModal() {
-      document.getElementById('monthPickerModal').classList.remove('active');
+      setModalOpen('monthPickerModal', false);
     }
 
     function syncMonthPickerUI() {
@@ -3544,7 +3973,7 @@
       gridEl.querySelectorAll('[data-mp-month]').forEach(btn => {
         btn.addEventListener('click', () => {
           uiState.anchorDate = new Date(uiState.pickerYear, Number(btn.dataset.mpMonth), 1);
-          uiState.sortingDates = [];
+          uiState.sortingDate = null;
           if (uiState.ledgerView === 'calendar' && uiState.calendarMode === 'year') {
             uiState.calendarMode = 'month';
           }
@@ -3595,10 +4024,9 @@
       const filtered = getFilteredTransactions();
 
       const q = uiState.searchQuery.trim();
-      const isGlobalSearch = q.length > 0;
-      const hasFilter = isGlobalSearch || uiState.filterType !== 'all' || uiState.filterAsset !== 'all';
+      const hasFilter = q.length > 0 || uiState.filterType !== 'all' || uiState.filterAsset !== 'all';
 
-      const visibleTxs = isGlobalSearch
+      const visibleTxs = uiState.globalScope
         ? filtered.slice(0, uiState.searchRenderLimit)
         : filtered;
       const remainCount = filtered.length - visibleTxs.length;
@@ -3610,23 +4038,39 @@
       });
       const sortedDates = Object.keys(groups).sort((a, b) => (a < b ? 1 : -1));
       const allCollapsed = sortedDates.length > 0 && sortedDates.every(d => uiState.collapsedDates.includes(d));
-	  const sumIn = filtered.reduce((s, t) => s + (t.type === 'income' ? t.amount : 0), 0);
-      const sumOut = filtered.reduce((s, t) => s + (t.type === 'expense' ? t.amount : 0), 0);
+      let sumIn = 0, sumOut = 0;
+      for (const t of filtered) {
+        if (t.type === 'income') sumIn += t.amount;
+        else if (t.type === 'expense') sumOut += t.amount;
+      }
       const sumNet = sumIn - sumOut;
       const netLabelEl = document.getElementById('ledgerNetLabel');
       const netValEl = document.getElementById('ledgerNetValue');
       const inValEl = document.getElementById('ledgerInValue');
       const outValEl = document.getElementById('ledgerOutValue');
-      if (netLabelEl) netLabelEl.textContent = hasFilter ? '필터 순수익 (Σ)' : '순수익 (Σ)';
+      if (netLabelEl) netLabelEl.textContent = hasFilter ? '필터 순수익 (Σ)' : '전체 순수익 (Σ)';
       if (netValEl) netValEl.textContent = formatKRW(sumNet, true);
       if (inValEl) inValEl.textContent = formatKRW(sumIn, true);
       if (outValEl) outValEl.textContent = `-${Math.abs(sumOut).toLocaleString('ko-KR')}원`;
-      const toolbarHTML = sortedDates.length === 0 ? '' : `
+	  const periodNavEl = document.querySelector('#tab-ledger .period-nav');
+      const prevBtnEl = document.getElementById('btnPrevPeriod');
+      const nextBtnEl = document.getElementById('btnNextPeriod');
+      const periodLabelBtnEl = document.getElementById('periodLabelBtn');
+      const isGlobal = uiState.globalScope;
+      if (periodNavEl) periodNavEl.classList.toggle('is-disabled', isGlobal);
+      if (prevBtnEl) prevBtnEl.disabled = isGlobal;
+      if (nextBtnEl) nextBtnEl.disabled = isGlobal;
+      if (periodLabelBtnEl) {
+        const { label: periodLabel } = getPeriodRange('month', uiState.anchorDate);
+        periodLabelBtnEl.textContent = isGlobal ? '전체 기간' : periodLabel;
+        periodLabelBtnEl.disabled = isGlobal;
+      }
+      const toolbarHTML = `
         <div class="ledger-list-toolbar">
-          <span class="tabular">${isGlobalSearch ? `<span class="scope-badge">전체 기간</span>` : ''}총 ${filtered.length}건 · ${sortedDates.length}일</span>
+          <span class="tabular" style="display:inline-flex; align-items:center;"><button type="button" class="scope-badge ${uiState.globalScope ? '' : 'inactive'}" id="btnToggleGlobalScope" aria-pressed="${uiState.globalScope}">전체 기간</button>총 ${filtered.length}건</span>
           <div style="display:flex; align-items:center; gap:6px;">
-            ${hasFilter ? `<button type="button" class="text-toggle-btn" id="btnResetFilters">초기화</button>` : ''}
-            <button type="button" class="text-toggle-btn" id="btnToggleAllDates">${allCollapsed ? '모두 펼치기 ▾' : '모두 접기 ▴'}</button>
+            ${hasFilter ? `<button type="button" class="text-toggle-btn btn-reset-pill" id="btnResetFilters">초기화</button>` : ''}
+            <button type="button" class="text-toggle-btn" id="btnToggleAllDates" ${sortedDates.length === 0 ? 'disabled' : ''}>${allCollapsed ? '모두 펼치기 ▾' : '모두 접기 ▴'}</button>
           </div>
         </div>
       `;
@@ -3635,25 +4079,30 @@
         ? `<button type="button" class="btn btn-ghost btn-block" id="btnLoadMoreSearch" style="margin-top:6px;">외 ${remainCount.toLocaleString('ko-KR')}건 더 보기</button>`
         : '';
 
-      listCol.innerHTML = sortedDates.length === 0
-        ? `<div class="empty-state">조건에 해당하는 기록이 없습니다.<br/><strong>∫ 기록하기 +</strong> 버튼으로 추가해 보세요.${hasFilter ? `<div style="margin-top:12px;"><button type="button" class="text-toggle-btn" id="btnResetFilters">필터 초기화</button></div>` : ''}</div>`
-        : toolbarHTML + sortedDates.map(date => {
+      listCol.innerHTML = toolbarHTML + (sortedDates.length === 0
+        ? `<div class="empty-state">조건에 해당하는 기록이 없습니다.<br/><strong>∫ 기록하기 +</strong> 버튼으로 추가해 보세요.${hasFilter ? `<div style="margin-top:12px;"><button type="button" class="text-toggle-btn btn-reset-pill" id="btnResetFilters">필터 초기화</button></div>` : ''}</div>`
+        : sortedDates.map(date => {
             const items = groups[date];
             const isCollapsed = uiState.collapsedDates.includes(date);
             const dailyNet = items.reduce((s, t) => s + (t.type === 'income' ? t.amount : t.type === 'expense' ? -t.amount : 0), 0);
             const canSort = items.length >= 2;
-            const isSorting = canSort && uiState.sortingDates.includes(date);
-            const rows = isCollapsed ? '' : `<div class="date-group-items" data-sort-date="${esc(date)}">` + items.map((tx, idx) =>
-              buildTxOrderRowHTML(tx, date, idx, items.length, isSorting)
-            ).join('') + `</div>`;
+            const isSorting = canSort && uiState.sortingDate === date;
+            const rows = `
+              <div class="accordion-collapse ${isCollapsed ? 'is-collapsed' : ''}">
+                <div class="accordion-inner">
+                  <div class="date-group-items" data-sort-date="${esc(date)}">` + items.map(tx =>
+                    buildTxOrderRowHTML(tx, isSorting)
+                  ).join('') + `</div>
+                </div>
+              </div>`;
             return `
-              <div class="date-group ${isSorting ? 'is-sorting' : ''}">
+              <div class="date-group ${isSorting ? 'is-sorting' : ''} ${isCollapsed ? 'is-collapsed' : ''}">
                 <div class="date-group-header" data-toggle-date="${esc(date)}" style="cursor:pointer;">
                   <div class="date-header-left">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; transition:transform 0.15s ease; transform:${isCollapsed ? 'rotate(0deg)' : 'rotate(90deg)'};"><path d="m9 6 6 6-6 6"/></svg>
                     <span>${date} (${getWeekdayKo(date)})</span>
                     <button type="button" class="date-add-btn" data-add-date="${esc(date)}" title="${esc(date)}에 기록 추가" aria-label="${esc(date)}에 기록 추가"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-                    <button type="button" class="date-sort-btn ${isSorting ? 'active' : ''} ${isSorting && uiState.justActivatedSortDate === date ? 'animate-in' : ''}" data-toggle-sort-date="${esc(date)}" ${canSort ? '' : 'disabled'} title="${isSorting ? '정렬 완료' : canSort ? '순서 변경' : '정렬할 내역이 부족합니다'}" aria-label="${isSorting ? '정렬 완료' : '순서 변경'}">${isSorting ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 6 9 17l-5-5"/></svg><span class="sort-label">완료</span>' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M8 6v12m0 0-3-3m3 3 3-3M16 18V6m0 0-3 3m3-3 3 3"/></svg>'}</button>
+                    ${buildSortBtnHTML(date, isSorting, canSort)}
                   </div>
                   <div class="date-header-right">
                     <span class="tabular ${dailyNet > 0 ? 'income-text' : dailyNet < 0 ? 'expense-text' : 'transfer-text'}">${formatKRW(dailyNet, true)}</span>
@@ -3662,7 +4111,16 @@
                 ${rows}
               </div>
             `;
-          }).join('') + moreBtnHTML;
+          }).join('')) + moreBtnHTML;
+
+      const globalScopeBtn = document.getElementById('btnToggleGlobalScope');
+      if (globalScopeBtn) {
+        globalScopeBtn.addEventListener('click', () => {
+          uiState.globalScope = !uiState.globalScope;
+          uiState.searchRenderLimit = 100;
+          updateLedgerListOnly();
+        });
+      }
 
       const resetBtn = document.getElementById('btnResetFilters');
       if (resetBtn) {
@@ -3670,6 +4128,8 @@
           uiState.searchQuery = '';
           uiState.filterType = 'all';
           uiState.filterAsset = 'all';
+          uiState.globalScope = false;
+          uiState.globalScopeAutoUsed = false;
           uiState.searchRenderLimit = 100;
           uiState.collapsedDates = [];
           renderLedgerTab();
@@ -3699,6 +4159,7 @@
       listCol.querySelectorAll('[data-toggle-date]').forEach(header => {
         header.addEventListener('click', () => {
           const d = header.dataset.toggleDate;
+          if (uiState.sortingDate === d) return;
           const willCollapse = !uiState.collapsedDates.includes(d);
           if (willCollapse) {
             uiState.collapsedDates.push(d);
@@ -3707,11 +4168,12 @@
           }
 
           const groupEl = header.closest('.date-group');
-          const itemsEl = groupEl?.querySelector('.date-group-items');
+          const collapseEl = groupEl?.querySelector('.accordion-collapse');
           const chevronEl = header.querySelector('.date-header-left > svg');
 
-          if (itemsEl) {
-            itemsEl.classList.toggle('hidden', willCollapse);
+          if (groupEl && collapseEl) {
+            groupEl.classList.toggle('is-collapsed', willCollapse);
+            collapseEl.classList.toggle('is-collapsed', willCollapse);
             if (chevronEl) {
               chevronEl.style.transform = willCollapse ? 'rotate(0deg)' : 'rotate(90deg)';
             }
@@ -3795,9 +4257,10 @@
           const dayStats = {};
           appData.transactions.forEach(tx => {
             if (tx.date >= start && tx.date <= end) {
-              if (!dayStats[tx.date]) dayStats[tx.date] = { in: 0, out: 0 };
+              if (!dayStats[tx.date]) dayStats[tx.date] = { in: 0, out: 0, tr: 0 };
               if (tx.type === 'income') dayStats[tx.date].in += tx.amount;
               else if (tx.type === 'expense') dayStats[tx.date].out += tx.amount;
+              else if (tx.type === 'transfer') dayStats[tx.date].tr += 1;
             }
           });
 
@@ -3805,7 +4268,7 @@
           for (let i = 0; i < firstDay; i++) cells.push(`<div class="cal-cell is-empty"></div>`);
           for (let d = 1; d <= lastDate; d++) {
             const dStr = `${ymPrefix}-${String(d).padStart(2, '0')}`;
-            const st = dayStats[dStr] || { in: 0, out: 0 };
+            const st = dayStats[dStr] || { in: 0, out: 0, tr: 0 };
             const isToday = dStr === todayYMD;
             const isSelected = dStr === uiState.selectedCalDate;
             cells.push(`
@@ -3813,6 +4276,7 @@
                 <span class="cal-day-num tabular">${d}</span>
                 ${st.in > 0 ? `<span class="cal-amt in tabular">+${formatCompactKRW(st.in)}</span>` : ''}
                 ${st.out > 0 ? `<span class="cal-amt out tabular">-${formatCompactKRW(st.out)}</span>` : ''}
+                ${st.tr > 0 ? `<span class="cal-amt tr tabular">${st.tr}건</span>` : ''}
               </button>
             `);
           }
@@ -3822,14 +4286,14 @@
           const selNet = selItems.reduce((s, t) => s + (t.type === 'income' ? t.amount : t.type === 'expense' ? -t.amount : 0), 0);
 
           const canCalSort = selItems.length >= 2;
-          const isCalSorting = canCalSort && uiState.sortingDates.includes(selDate);
+          const isCalSorting = canCalSort && uiState.sortingDate === selDate;
           const selDetailHTML = `
             <div class="date-group ${isCalSorting ? 'is-sorting' : ''}">
               <div class="date-group-header">
                 <div class="date-header-left">
                   <span>${selDate} (${getWeekdayKo(selDate)})</span>
                   <button type="button" class="date-add-btn" data-add-date="${esc(selDate)}" title="${esc(selDate)}에 기록 추가" aria-label="${esc(selDate)}에 기록 추가"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-                  <button type="button" class="date-sort-btn ${isCalSorting ? 'active' : ''} ${isCalSorting && uiState.justActivatedSortDate === selDate ? 'animate-in' : ''}" data-toggle-sort-date="${esc(selDate)}" ${canCalSort ? '' : 'disabled'} title="${isCalSorting ? '정렬 완료' : canCalSort ? '순서 변경' : '정렬할 내역이 부족합니다'}" aria-label="${isCalSorting ? '정렬 완료' : '순서 변경'}">${isCalSorting ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 6 9 17l-5-5"/></svg><span class="sort-label">완료</span>' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M8 6v12m0 0-3-3m3 3 3-3M16 18V6m0 0-3 3m3-3 3 3"/></svg>'}</button>
+                  ${buildSortBtnHTML(selDate, isCalSorting, canCalSort)}
                 </div>
                 <div class="date-header-right">
                   <span class="tabular ${selNet > 0 ? 'income-text' : selNet < 0 ? 'expense-text' : 'transfer-text'}">${formatKRW(selNet, true)}</span>
@@ -3837,8 +4301,8 @@
               </div>
               ${selItems.length === 0
                 ? `<div style="padding:20px 14px; text-align:center; font-size:13px; color:var(--text-muted);">이 날짜에 기록된 내역이 없습니다.</div>`
-                : `<div class="date-group-items" data-sort-date="${esc(selDate)}">` + selItems.map((tx, idx) =>
-                    buildTxOrderRowHTML(tx, selDate, idx, selItems.length, isCalSorting)
+                : `<div class="date-group-items" data-sort-date="${esc(selDate)}">` + selItems.map(tx =>
+                    buildTxOrderRowHTML(tx, isCalSorting)
                   ).join('') + `</div>`}
             </div>
           `;
@@ -3858,16 +4322,18 @@
           const curY = new Date().getFullYear();
           const curM = new Date().getMonth() + 1;
 
-          const monthCards = Array.from({ length: 12 }, (_, idx) => {
+          const yearPrefix = `${y}-`;
+          const monthTotals = Array.from({ length: 12 }, () => ({ in: 0, out: 0 }));
+          appData.transactions.forEach(tx => {
+            if (!tx.date.startsWith(yearPrefix)) return;
+            const mIdx = Number(tx.date.slice(5, 7)) - 1;
+            if (mIdx < 0 || mIdx > 11) return;
+            if (tx.type === 'income') monthTotals[mIdx].in += tx.amount;
+            else if (tx.type === 'expense') monthTotals[mIdx].out += tx.amount;
+          });
+
+          const monthCards = monthTotals.map(({ in: mIn, out: mOut }, idx) => {
             const mNum = idx + 1;
-            const prefix = `${y}-${String(mNum).padStart(2, '0')}`;
-            let mIn = 0, mOut = 0;
-            appData.transactions.forEach(tx => {
-              if (tx.date.startsWith(prefix)) {
-                if (tx.type === 'income') mIn += tx.amount;
-                else if (tx.type === 'expense') mOut += tx.amount;
-              }
-            });
             const mNet = mIn - mOut;
             const isThisMonth = (y === curY && mNum === curM);
             return `
@@ -3877,15 +4343,15 @@
                 </div>
                 <div class="year-month-row">
                   <span class="muted-text">수입</span>
-                  <span class="tabular ${mIn > 0 ? 'income-text' : 'muted-text'}" style="font-weight:700;">+${formatCompactKRW(mIn)}</span>
+                  <span class="tabular ${mIn > 0 ? 'income-text' : 'muted-text'}" style="font-weight:700;">${mIn > 0 ? '+' : ''}${formatCompactKRW(mIn)}</span>
                 </div>
                 <div class="year-month-row">
                   <span class="muted-text">지출</span>
-                  <span class="tabular ${mOut > 0 ? 'expense-text' : 'muted-text'}" style="font-weight:700;">-${formatCompactKRW(mOut)}</span>
+                  <span class="tabular ${mOut > 0 ? 'expense-text' : 'muted-text'}" style="font-weight:700;">${mOut > 0 ? '-' : ''}${formatCompactKRW(mOut)}</span>
                 </div>
                 <div class="year-month-row" style="border-top:1px solid var(--border-light); padding-top:3px; margin-top:2px;">
                   <span class="muted-text">합계</span>
-                  <span class="tabular" style="font-weight:800; color:var(--text-primary);">${formatCompactKRW(mNet)}</span>
+                  <span class="tabular" style="font-weight:800; color:var(--text-primary);">${mNet > 0 ? '+' : ''}${formatCompactKRW(mNet)}</span>
                 </div>
               </button>
             `;
@@ -3900,15 +4366,32 @@
         }
       }
 
-      const assetOptions = [
-        `<option value="all">전체 자산</option>`,
+      const selectedFilterAsset = uiState.filterAsset === 'all'
+        ? null
+        : appData.assets.find(a => a.id === uiState.filterAsset) || null;
+      const checkSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 6 9 17l-5-5"/></svg>';
+      const assetMenuHTML = [
+        `<button type="button" class="asset-dd-option ${!selectedFilterAsset ? 'selected' : ''}" data-dd-asset="all">
+          <span class="asset-dd-option-left">
+            <span class="asset-dd-option-name">전체 자산</span>
+          </span>
+          ${!selectedFilterAsset ? checkSvg : ''}
+        </button>`,
         ...appData.assetCategories.map(group => {
           const groupAssets = appData.assets.filter(a => a.categoryId === group.id);
           if (!groupAssets.length) return '';
-          const opts = groupAssets
-            .map(a => `<option value="${esc(a.id)}" ${uiState.filterAsset === a.id ? 'selected' : ''}>${esc(a.name)}</option>`)
-            .join('');
-          return `<optgroup label="${esc(group.name)}">${opts}</optgroup>`;
+          const opts = groupAssets.map(a => {
+            const isSel = uiState.filterAsset === a.id;
+            const isAvail = !a.isHidden;
+            return `<button type="button" class="asset-dd-option ${isSel ? 'selected' : ''}" data-dd-asset="${esc(a.id)}">
+              <span class="asset-dd-option-left">
+                <span class="asset-status-dot ${isAvail ? 'available' : ''}" aria-hidden="true"></span>
+                <span class="asset-dd-option-name">${esc(a.name)}</span>
+              </span>
+              ${isSel ? checkSvg : ''}
+            </button>`;
+          }).join('');
+          return `<div class="asset-dd-group">${esc(group.name)}</div>${opts}`;
         })
       ].join('');
 
@@ -3924,7 +4407,7 @@
             </div>
 
             <div class="dark-card ledger-summary-card ${uiState.summaryCompact ? 'compact' : ''}" id="ledgerSummaryCard" title="클릭하여 펼치기/접기">
-              <div class="summary-net-label" id="ledgerNetLabel">순수익 (Σ)</div>
+              <div class="summary-net-label" id="ledgerNetLabel">전체 순수익 (Σ)</div>
               <div class="summary-net-value tabular" id="ledgerNetValue">${formatKRW(periodNet, true)}</div>
               <div class="summary-grid">
                 <div>
@@ -3943,7 +4426,7 @@
                 <svg class="icon"><use href="#ico-prev"></use></svg>
               </button>
               <div class="period-label tabular">
-                <button type="button" id="periodLabelBtn" style="font-weight:800; color:var(--text-primary);" title="클릭하여 연간 캘린더 보기">${esc(label)}</button>
+                <button type="button" id="periodLabelBtn" style="font-weight:800; color:var(--text-primary);" title="클릭하여 날짜 이동">${esc(label)}</button>
               </div>
               <button type="button" class="period-nav-btn" id="btnNextPeriod" aria-label="다음 기간">
                 <svg class="icon"><use href="#ico-next"></use></svg>
@@ -3960,7 +4443,15 @@
                 </div>
                 <div class="filter-inputs">
                   <input type="search" id="ledgerSearch" class="input" placeholder="검색 (메모·카테고리)" value="${esc(uiState.searchQuery)}" />
-                  <select id="ledgerAssetFilter" class="select">${assetOptions}</select>
+                  <div class="asset-dd" id="ledgerAssetDropdown">
+                    <button type="button" class="asset-dd-trigger" id="ledgerAssetTrigger" aria-haspopup="listbox" aria-expanded="false">
+                      <span class="asset-dd-trigger-left">
+                        <span class="asset-dd-trigger-text">${selectedFilterAsset ? esc(selectedFilterAsset.name) : '전체 자산'}</span>
+                      </span>
+                      <svg class="asset-dd-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div class="asset-dd-menu" role="listbox" id="ledgerAssetMenu">${assetMenuHTML}</div>
+                  </div>
                 </div>
               </div>
             `}
@@ -3973,7 +4464,7 @@
       el.querySelectorAll('[data-lview]').forEach(btn => {
         btn.addEventListener('click', () => {
           uiState.ledgerView = btn.dataset.lview;
-          uiState.sortingDates = [];
+          uiState.sortingDate = null;
           renderLedgerTab();
         });
       });
@@ -3981,7 +4472,7 @@
       el.querySelectorAll('[data-cmode]').forEach(btn => {
         btn.addEventListener('click', () => {
           uiState.calendarMode = btn.dataset.cmode;
-          uiState.sortingDates = [];
+          uiState.sortingDate = null;
           renderLedgerTab();
         });
       });
@@ -3999,6 +4490,7 @@
       const periodLabelBtn = document.getElementById('periodLabelBtn');
       if (periodLabelBtn) {
         periodLabelBtn.addEventListener('click', () => {
+          if (!isCalendar && uiState.globalScope) return;
           openMonthPickerModal();
         });
       }
@@ -4011,17 +4503,11 @@
           uiState.slideDir = curScore < nowScore ? 'next' : 'prev';
           uiState.anchorDate = new Date(now.getFullYear(), now.getMonth(), 1);
           uiState.selectedCalDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-          uiState.sortingDates = [];
+          uiState.sortingDate = null;
           renderLedgerTab();
         });
       }
-      const summaryCardEl = document.getElementById('ledgerSummaryCard');
-      if (summaryCardEl) {
-        summaryCardEl.addEventListener('click', () => {
-          uiState.summaryCompact = !uiState.summaryCompact;
-          summaryCardEl.classList.toggle('compact', uiState.summaryCompact);
-        });
-      }
+      bindSummaryCardToggle('ledgerSummaryCard', 'summaryCompact');
 
       const slideClass = uiState.slideDir === 'next' ? 'slide-in-next' : uiState.slideDir === 'prev' ? 'slide-in-prev' : '';
       uiState.slideDir = null;
@@ -4035,6 +4521,7 @@
       }
 
       const movePeriodWithSlide = (dir) => {
+        if (!isCalendar && uiState.globalScope) return;
         uiState.slideDir = dir > 0 ? 'next' : 'prev';
         shiftAnchorDate(activePeriodMode, dir);
         renderLedgerTab();
@@ -4073,10 +4560,19 @@
         if (searchInput) {
           let searchTimer = null;
           searchInput.addEventListener('input', (e) => {
+            const hadQuery = uiState.searchQuery.trim().length > 0;
             uiState.searchQuery = e.target.value;
             uiState.searchRenderLimit = 100;
             clearTimeout(searchTimer);
             searchTimer = setTimeout(() => {
+              const hasQuery = uiState.searchQuery.trim().length > 0;
+              if (hasQuery && !uiState.globalScopeAutoUsed) {
+                uiState.globalScope = true;
+                uiState.globalScopeAutoUsed = true;
+              } else if (hadQuery && !hasQuery && uiState.filterAsset === 'all') {
+                uiState.globalScope = false;
+                uiState.globalScopeAutoUsed = false;
+              }
               uiState.collapsedDates = [];
               updateLedgerListOnly();
             }, 100);
@@ -4088,11 +4584,34 @@
             }
           });
         }
-        const assetFilter = document.getElementById('ledgerAssetFilter');
-        if (assetFilter) {
-          assetFilter.addEventListener('change', (e) => {
-            uiState.filterAsset = e.target.value;
-            updateLedgerListOnly();
+        const assetDd = document.getElementById('ledgerAssetDropdown');
+        const assetTrigger = document.getElementById('ledgerAssetTrigger');
+        if (assetDd && assetTrigger) {
+          const closeAssetDd = () => {
+            assetDd.classList.remove('open');
+            assetTrigger.setAttribute('aria-expanded', 'false');
+          };
+          assetTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const willOpen = !assetDd.classList.contains('open');
+            assetDd.classList.toggle('open', willOpen);
+            assetTrigger.setAttribute('aria-expanded', String(willOpen));
+          });
+          assetDd.querySelectorAll('[data-dd-asset]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const prevAsset = uiState.filterAsset;
+              uiState.filterAsset = btn.dataset.ddAsset;
+              if (uiState.filterAsset !== 'all' && !uiState.globalScopeAutoUsed) {
+                uiState.globalScope = true;
+                uiState.globalScopeAutoUsed = true;
+              } else if (prevAsset !== 'all' && uiState.filterAsset === 'all' && uiState.searchQuery.trim().length === 0) {
+                uiState.globalScope = false;
+                uiState.globalScopeAutoUsed = false;
+              }
+              closeAssetDd();
+              renderLedgerTab();
+            });
           });
         }
       } else {
@@ -4135,6 +4654,11 @@
         }
       }
 
+      const expTotals = {};
+      let expSum = 0;
+      const rangeStart = buckets[0].start;
+      const rangeEnd = buckets[buckets.length - 1].end;
+
       appData.transactions.forEach(tx => {
         buckets.forEach(b => {
           if (tx.date >= b.start && tx.date <= b.end) {
@@ -4142,6 +4666,10 @@
             else if (tx.type === 'expense') b.expense += tx.amount;
           }
         });
+        if (tx.type === 'expense' && tx.date >= rangeStart && tx.date <= rangeEnd) {
+          expTotals[tx.categoryId] = (expTotals[tx.categoryId] || 0) + tx.amount;
+          expSum += tx.amount;
+        }
       });
 
       const maxVal = Math.max(1, ...buckets.map(b => Math.max(b.income, b.expense)));
@@ -4160,20 +4688,10 @@
         `;
       }).join('');
 
-      const expTotals = {};
-      let expSum = 0;
-      const rangeStart = buckets[0].start;
-      const rangeEnd = buckets[buckets.length - 1].end;
-      appData.transactions.forEach(tx => {
-        if (tx.type === 'expense' && tx.date >= rangeStart && tx.date <= rangeEnd) {
-          expTotals[tx.categoryId] = (expTotals[tx.categoryId] || 0) + tx.amount;
-          expSum += tx.amount;
-        }
-      });
-
+      const expCatMap = new Map(appData.expenseCategories.map(c => [c.id, c.name]));
       const donutPalette = ['#DC2626', '#111315', '#4B5563', '#6B7280', '#9CA3AF', '#D1D5DB'];
       const expEntries = Object.entries(expTotals)
-        .map(([id, val]) => ({ name: findCategoryName('expense', id), value: val }))
+        .map(([id, val]) => ({ name: expCatMap.get(id) || '미분류', value: val }))
         .sort((a, b) => b.value - a.value);
 
       const radius = 56;
@@ -4307,7 +4825,7 @@
         const items = appData.assets.filter(a => a.categoryId === cat.id);
         const catTotal = items.reduce((s, a) => s + (Number(a.balance) || 0), 0);
         const isCollapsed = uiState.collapsedAssetFolders.includes(cat.id);
-        const itemsHTML = isCollapsed ? '' : (items.length === 0
+        const itemsContent = items.length === 0
           ? `<div style="padding:14px 16px; font-size:13px; color:var(--text-muted);">등록된 자산 항목이 없습니다.</div>`
           : items.map(a => {
               const isAvailable = !a.isHidden;
@@ -4320,7 +4838,11 @@
                 <div class="asset-balance tabular ${a.balance < 0 ? 'expense-text' : ''}">${formatKRW(a.balance)}</div>
               </button>
             `;
-            }).join(''));
+            }).join('');
+        const itemsHTML = `
+          <div class="accordion-collapse ${isCollapsed ? 'is-collapsed' : ''}">
+            <div class="accordion-inner">${itemsContent}</div>
+          </div>`;
 
         return `
           <div class="asset-group-card ${isCollapsed ? 'is-collapsed' : ''}">
@@ -4374,13 +4896,7 @@
         </div>
       `;
 
-      const assetsSummaryCardEl = document.getElementById('assetsSummaryCard');
-      if (assetsSummaryCardEl) {
-        assetsSummaryCardEl.addEventListener('click', () => {
-          uiState.assetsSummaryCompact = !uiState.assetsSummaryCompact;
-          assetsSummaryCardEl.classList.toggle('compact', uiState.assetsSummaryCompact);
-        });
-      }
+      bindSummaryCardToggle('assetsSummaryCard', 'assetsSummaryCompact');
 
       document.getElementById('btnManageAssetsFromTab').addEventListener('click', () => {
         uiState.manageTab = 'assets';
@@ -4391,8 +4907,18 @@
         header.addEventListener('click', () => {
           const id = header.dataset.toggleAssetFolder;
           const idx = uiState.collapsedAssetFolders.indexOf(id);
-          if (idx === -1) uiState.collapsedAssetFolders.push(id);
+          const willCollapse = idx === -1;
+          if (willCollapse) uiState.collapsedAssetFolders.push(id);
           else uiState.collapsedAssetFolders.splice(idx, 1);
+
+          const cardEl = header.closest('.asset-group-card');
+          const collapseEl = cardEl?.querySelector('.accordion-collapse');
+          if (cardEl && collapseEl) {
+            cardEl.classList.toggle('is-collapsed', willCollapse);
+            collapseEl.classList.toggle('is-collapsed', willCollapse);
+            header.setAttribute('aria-expanded', String(!willCollapse));
+            return;
+          }
           renderAssetsTab();
         });
       });
@@ -4410,7 +4936,7 @@
     // --- [SUB-08-1] 팝업·입력창 연결 ---
     function switchTab(tabName) {
       uiState.activeTab = tabName;
-	  uiState.sortingDates = [];
+      uiState.sortingDate = null;
       document.querySelectorAll('[data-tab]').forEach(btn => {
         const active = btn.dataset.tab === tabName;
         btn.classList.toggle('active', active);
@@ -4446,19 +4972,26 @@
         draft.date = defaultDate || formatDateYMD(new Date());
         draft.amountStr = '0';
         draft.categoryId = appData.expenseCategories[0]?.id || '';
-        draft.assetId = appData.assets[0]?.id || '';
-        draft.toAssetId = appData.assets[1]?.id || appData.assets[0]?.id || '';
+        const availAssets = appData.assets.filter(a => !a.isHidden);
+        const defaultFrom = availAssets[0] || appData.assets[0];
+        const defaultTo = availAssets.find(a => a.id !== defaultFrom?.id) || appData.assets.find(a => a.id !== defaultFrom?.id) || defaultFrom;
+        draft.assetId = defaultFrom?.id || '';
+        draft.toAssetId = defaultTo?.id || '';
         draft.memo = '';
         uiState.recordStep = 'amount';
         document.getElementById('recordModalTitle').textContent = '기록하기 ∫ +';
         document.getElementById('btnDeleteRecord').classList.add('hidden');
       }
+      const modal = document.getElementById('recordModal');
+      modal.classList.add('no-acc-transition');
       syncRecordModalUI();
-      document.getElementById('recordModal').classList.add('active');
+      void modal.offsetWidth;
+      modal.classList.remove('no-acc-transition');
+      setModalOpen('recordModal', true);
     }
 
     function closeRecordModal() {
-      document.getElementById('recordModal').classList.remove('active');
+      setModalOpen('recordModal', false);
     }
 
     function syncRecordAmountOnly() {
@@ -4469,6 +5002,45 @@
       const disp = document.getElementById('recAmountDisplay');
       disp.textContent = formatKRW(amtNum);
       disp.className = 'acc-header-value amount tabular ' + (isTransfer ? 'transfer-text' : isIn ? 'income-text' : 'expense-text');
+    }
+
+    function renderFolderAssetPicker(folderRowId, gridId, selectedAssetId, onSelectAsset, nextStep) {
+      const currentAsset = appData.assets.find(a => a.id === selectedAssetId) || appData.assets[0];
+      const activeCatId = currentAsset ? currentAsset.categoryId : (appData.assetCategories[0]?.id || '');
+
+      const folderRow = document.getElementById(folderRowId);
+      folderRow.innerHTML = appData.assetCategories.map(cat =>
+        `<button type="button" class="folder-pill ${cat.id === activeCatId ? 'selected' : ''}" data-pick-folder="${esc(cat.id)}">${esc(cat.name)}</button>`
+      ).join('');
+
+      folderRow.querySelectorAll('[data-pick-folder]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const catId = btn.dataset.pickFolder;
+          const firstInCat = appData.assets.find(a => a.categoryId === catId);
+          if (firstInCat) {
+            onSelectAsset(firstInCat.id);
+            syncRecordModalUI();
+          } else {
+            showToast('이 폴더에 등록된 자산이 없습니다.');
+          }
+        });
+      });
+
+      const assetsInFolder = appData.assets.filter(a => a.categoryId === activeCatId);
+      const grid = document.getElementById(gridId);
+      grid.innerHTML = assetsInFolder.length === 0
+        ? `<span class="muted-text" style="font-size:12px;">등록된 자산이 없습니다.</span>`
+        : assetsInFolder.map(a =>
+            `<button type="button" class="choice-pill ${selectedAssetId === a.id ? 'selected' : ''}" data-pick-item="${esc(a.id)}">${esc(a.name)}</button>`
+          ).join('');
+
+      grid.querySelectorAll('[data-pick-item]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          onSelectAsset(btn.dataset.pickItem);
+          uiState.recordStep = nextStep;
+          syncRecordModalUI();
+        });
+      });
     }
 
     function syncRecordModalUI() {
@@ -4488,8 +5060,16 @@
 
       const setAcc = (stepKey, toggleId, panelId, badgeId) => {
         const isOpen = step === stepKey;
+        const panel = document.getElementById(panelId);
+        if (!panel.querySelector(':scope > .acc-panel-inner')) {
+          const inner = document.createElement('div');
+          inner.className = 'acc-panel-inner';
+          while (panel.firstChild) inner.appendChild(panel.firstChild);
+          panel.appendChild(inner);
+          panel.classList.remove('hidden');
+        }
         document.getElementById(toggleId).classList.toggle('open', isOpen);
-        document.getElementById(panelId).classList.toggle('hidden', !isOpen);
+        panel.classList.toggle('is-open', isOpen);
         document.getElementById(badgeId).textContent = isOpen ? '접기 ▴' : '수정 ▾';
       };
 
@@ -4518,45 +5098,6 @@
           btn.addEventListener('click', () => {
             draft.categoryId = btn.dataset.pickCat;
             uiState.recordStep = 'asset';
-            syncRecordModalUI();
-          });
-        });
-      }
-
-      function renderFolderAssetPicker(folderRowId, gridId, selectedAssetId, onSelectAsset, nextStep) {
-        const currentAsset = appData.assets.find(a => a.id === selectedAssetId) || appData.assets[0];
-        const activeCatId = currentAsset ? currentAsset.categoryId : (appData.assetCategories[0]?.id || '');
-
-        const folderRow = document.getElementById(folderRowId);
-        folderRow.innerHTML = appData.assetCategories.map(cat =>
-          `<button type="button" class="folder-pill ${cat.id === activeCatId ? 'selected' : ''}" data-pick-folder="${esc(cat.id)}">${esc(cat.name)}</button>`
-        ).join('');
-
-        folderRow.querySelectorAll('[data-pick-folder]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const catId = btn.dataset.pickFolder;
-            const firstInCat = appData.assets.find(a => a.categoryId === catId);
-            if (firstInCat) {
-              onSelectAsset(firstInCat.id);
-              syncRecordModalUI();
-            } else {
-              showToast('이 폴더에 등록된 자산이 없습니다.');
-            }
-          });
-        });
-
-        const assetsInFolder = appData.assets.filter(a => a.categoryId === activeCatId);
-        const grid = document.getElementById(gridId);
-        grid.innerHTML = assetsInFolder.length === 0
-          ? `<span class="muted-text" style="font-size:12px;">등록된 자산이 없습니다.</span>`
-          : assetsInFolder.map(a =>
-              `<button type="button" class="choice-pill ${selectedAssetId === a.id ? 'selected' : ''}" data-pick-item="${esc(a.id)}">${esc(a.name)}</button>`
-            ).join('');
-
-        grid.querySelectorAll('[data-pick-item]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            onSelectAsset(btn.dataset.pickItem);
-            uiState.recordStep = nextStep;
             syncRecordModalUI();
           });
         });
@@ -4600,12 +5141,12 @@
     }
 
     function openManageModal() {
-      document.getElementById('manageModal').classList.add('active');
+      setModalOpen('manageModal', true);
       renderManageContent();
     }
 
     function closeManageModal() {
-      document.getElementById('manageModal').classList.remove('active');
+      setModalOpen('manageModal', false);
     }
 
     function renderManageContent() {
@@ -4622,7 +5163,7 @@
         const rows = items.map(item => `
           <div class="manage-item">
             <div class="drag-handle" aria-label="순서 이동" title="드래그하여 순서 변경">
-              <span></span><span></span><span></span>
+              <span></span><span></span>
             </div>
             <div class="manage-item-info">
               <div class="manage-item-name">${esc(item.name)}</div>
@@ -4665,7 +5206,7 @@
             : assetsInCat.map(a => `
                 <div class="manage-item">
                   <div class="drag-handle item-drag-handle" aria-label="자산 순서 이동" title="드래그하여 순서 변경">
-                    <span></span><span></span><span></span>
+                    <span></span><span></span>
                   </div>
                   <div class="manage-item-info">
                     <div class="manage-item-name">${esc(a.name)}</div>
@@ -4684,7 +5225,7 @@
               <div class="asset-folder-header">
                 <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
                   <div class="drag-handle folder-drag-handle" aria-label="폴더 순서 이동" title="드래그하여 폴더 순서 변경">
-                    <span></span><span></span><span></span>
+                    <span></span><span></span>
                   </div>
                   <div class="manage-item-info">
                     <div class="manage-item-name">${esc(cat.name)} <span class="muted-text" style="font-size:11px; font-weight:600;">(${assetsInCat.length})</span></div>
@@ -4780,22 +5321,7 @@
           '기존 데이터가 모두 삭제되고 빈 상태로 초기화됩니다. 필요한 경우 먼저 JSON 백업을 해두세요. 계속하시겠습니까?',
           '초기화',
           () => {
-            try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
-            appData = createEmptyData();
-            uiState.filterType = 'all';
-            uiState.filterAsset = 'all';
-            uiState.searchQuery = '';
-            uiState.searchRenderLimit = 100;
-            uiState.collapsedDates = [];
-            uiState.collapsedAssetFolders = [];
-            uiState.sortingDates = [];
-            uiState.selectedCalDate = formatDateYMD(new Date());
-            uiState.assetEditId = null;
-            uiState.catEditDraft = null;
-            saveData();
-            renderAll();
-            renderManageContent();
-            showToast('모든 데이터를 초기화했습니다.');
+            applyNewAppData(createEmptyData(), '모든 데이터를 초기화했습니다.');
           }
         );
       });
@@ -4813,6 +5339,7 @@
       const select = document.getElementById('assetCatSelect');
       select.innerHTML = appData.assetCategories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
       const delBtn = document.getElementById('btnDeleteAssetInModal');
+      const viewTxBtn = document.getElementById('btnViewAssetTx');
 
       const availToggle = document.getElementById('assetAvailableToggle');
       if (assetId) {
@@ -4824,6 +5351,7 @@
         document.getElementById('assetBalanceInput').value = String(asset.balance);
         availToggle.checked = !asset.isHidden;
         delBtn.classList.remove('hidden');
+        viewTxBtn.classList.remove('hidden');
       } else {
         document.getElementById('assetEditModalTitle').textContent = '자산 항목 추가';
         select.value = defaultCatId || appData.assetCategories[0]?.id || '';
@@ -4831,13 +5359,14 @@
         document.getElementById('assetBalanceInput').value = '0';
         availToggle.checked = true;
         delBtn.classList.add('hidden');
+        viewTxBtn.classList.add('hidden');
       }
       syncAssetAvailableUI();
-      document.getElementById('assetEditModal').classList.add('active');
+      setModalOpen('assetEditModal', true);
     }
 
     function closeAssetEditModal() {
-      document.getElementById('assetEditModal').classList.remove('active');
+      setModalOpen('assetEditModal', false);
     }
 
     function bindStaticEvents() {
@@ -4896,7 +5425,13 @@
       });
 
       document.querySelectorAll('[data-chip]').forEach(btn => {
+        btn.addEventListener('animationend', () => {
+          btn.classList.remove('is-tapped');
+        });
         btn.addEventListener('click', () => {
+          btn.classList.remove('is-tapped');
+          void btn.offsetWidth;
+          btn.classList.add('is-tapped');
           const val = btn.dataset.chip;
           const draft = uiState.recordDraft;
           if (val === 'clear') {
@@ -4966,6 +5501,11 @@
       document.getElementById('manageModal').addEventListener('click', (e) => {
         if (e.target.id === 'manageModal') closeManageModal();
       });
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('touchmove', (e) => {
+          if (e.target === backdrop) e.preventDefault();
+        }, { passive: false });
+      });
       document.querySelectorAll('#manageTabs .manage-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           uiState.manageTab = btn.dataset.mtab;
@@ -4999,6 +5539,33 @@
         closeAssetEditModal();
         deleteAssetItem(targetId);
       });
+	  document.getElementById('btnViewAssetTx').addEventListener('click', () => {
+        const targetId = uiState.assetEditId;
+        if (!targetId) return;
+        closeAssetEditModal();
+        if (document.getElementById('manageModal').classList.contains('active')) {
+          closeManageModal();
+        }
+        uiState.filterAsset = targetId;
+        uiState.filterType = 'all';
+        uiState.searchQuery = '';
+        uiState.searchRenderLimit = 100;
+        uiState.ledgerView = 'list';
+        uiState.globalScope = true;
+        uiState.globalScopeAutoUsed = true;
+        switchTab('ledger');
+      });
+
+      document.addEventListener('click', (e) => {
+        const curDd = document.getElementById('ledgerAssetDropdown');
+        if (curDd && curDd.classList.contains('open') && !curDd.contains(e.target)) {
+          closeLedgerAssetDropdown();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeLedgerAssetDropdown();
+      });
 	  document.getElementById('btnCloseCatEditModal').addEventListener('click', closeCatEditModal);
       document.getElementById('btnCancelCatEdit').addEventListener('click', closeCatEditModal);
       document.getElementById('catEditModal').addEventListener('click', (e) => {
@@ -5028,7 +5595,7 @@
       document.getElementById('btnMpToday').addEventListener('click', () => {
         uiState.anchorDate = new Date();
         uiState.selectedCalDate = formatDateYMD(new Date());
-        uiState.sortingDates = [];
+        uiState.sortingDate = null;
         if (uiState.ledgerView === 'calendar' && uiState.calendarMode === 'year') {
           uiState.calendarMode = 'month';
         }
@@ -5047,11 +5614,12 @@
       });
 
       document.getElementById('sortDimBackdrop').addEventListener('click', () => {
-        if (uiState.sortingDates.length === 0) return;
-        uiState.sortingDates = [];
-        syncSortBackdrop();
-        if (uiState.ledgerView === 'calendar') renderLedgerTab();
-        else updateLedgerListOnly();
+        if (!uiState.sortingDate) return;
+        const activeDate = uiState.sortingDate;
+        finishSortMode(activeDate, () => {
+          if (uiState.ledgerView === 'calendar') renderLedgerTab();
+          else updateLedgerListOnly();
+        });
       });
 
       document.getElementById('importFileInput').addEventListener('change', (e) => {
